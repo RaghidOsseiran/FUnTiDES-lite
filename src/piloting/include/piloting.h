@@ -54,9 +54,7 @@ namespace Piloting {
       while(remove(filename_.c_str()));
     }
 
-    /* Just so that we can still use the pilotingmap even if piloting is not enabled, for simplicity */
-    PilotingOptions mocked;
-    PilotingOptions* opts = &mocked;
+    PilotingOptions* opts = NULL;
 
     static void bind_cli(cxxopts::Options& opts, PilotingMap& map)
     {
