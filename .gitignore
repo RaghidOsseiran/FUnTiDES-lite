@@ -275,5 +275,7 @@ receiver.dat
 *.err
 benchmark_comparison.png
 
-bench
-bench_*
+# benchmark output folders at the root only (not the bench_*.py scripts,
+# nor campaign results copied elsewhere to be committed)
+/bench/
+/bench_*/
