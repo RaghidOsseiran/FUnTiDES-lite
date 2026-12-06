@@ -311,11 +311,11 @@ SEMproxy::SEMproxy(const SemProxyOptions& opt)
   if (use_piloting_) {
     Piloting::PilotingOptions options;
     pilot_map_.create_map(opt.pilotingFile);
+    pilot_map_.opts->frequency = opt.snapshotsInterval;
+    pilot_map_.opts->z_slice = 0;
+    pilot_map_.opts->snap_now = 0;
+    pilot_map_.opts->stop = 0;
   }
-  pilot_map_.opts->frequency = opt.snapshotsInterval;
-  pilot_map_.opts->z_slice = 0;
-  pilot_map_.opts->snap_now = 0;
-  pilot_map_.opts->stop = 0;
 
   const SolverFactory::methodType methodType = getMethod(opt.method);
   const SolverFactory::implemType implemType = getImplem(opt.implem);
@@ -428,14 +428,16 @@ void SEMproxy::run()
   for (int indexTimeSample = 0; indexTimeSample < num_sample_;
        indexTimeSample++)
   {
-    bool stop = false;
-    startPilotingTime = system_clock::now();
-    stop = pilot_map_.opts->stop;
-    snap_time_interval_ = pilot_map_.opts->frequency;
-    snap_now_target = pilot_map_.opts->snap_now;
-    totalPilotingTime += system_clock::now() - startPilotingTime;
-    if (stop)
-      break;
+    if (use_piloting_) {
+      bool stop = false;
+      startPilotingTime = system_clock::now();
+      stop = pilot_map_.opts->stop;
+      snap_time_interval_ = pilot_map_.opts->frequency;
+      snap_now_target = pilot_map_.opts->snap_now;
+      totalPilotingTime += system_clock::now() - startPilotingTime;
+      if (stop)
+        break;
+    }
 
     startComputeTime = system_clock::now();
     const sclock::time_point t_compute = sclock::now();
@@ -609,14 +611,17 @@ void SEMproxy::run()
        << endl;
   cout << "---- Elapsed Recording Seismos Time : " << seismotime_ms / 1E6 << " seconds."
        << endl;
-  cout << "\n---- Elapsed Piloting time : " << pilotingtime_ms / 1E6 << " seconds."
-       << endl;
   cout << "---- Elapsed Output Time : " << outputtime_ms / 1E6 << " seconds."
        << endl;
-  cout << "---- Elapsed In Situ Time : " << insitutime_ms / 1E6 << " seconds."
-       << endl;
-  cout << "---- Elapsed In Situ Seismos Time : " << insituseismostime_ms / 1E6
-       << " seconds." << endl;
+  if (use_piloting_)
+    cout << "---- Elapsed Piloting time : " << pilotingtime_ms / 1E6 << " seconds."
+         << endl;
+  if (in_situ_active_)
+    cout << "---- Elapsed In Situ Time : " << insitutime_ms / 1E6 << " seconds."
+         << endl;
+  if (in_situ_seismos_active_)
+    cout << "---- Elapsed In Situ Seismos Time : " << insituseismostime_ms / 1E6
+         << " seconds." << endl;
   if (is_ppm_)
     cout << "---- Elapsed In Situ PPM Time : " << ppm_.metrics().total_s
          << " seconds (" << ppm_.metrics().count << " images)." << endl;
@@ -995,7 +1000,6 @@ void SEMproxy::saveSnapshotCsv(int timestep) {
   }
 
   file.close();
-  if (sync_writes_) syncFile(snapshotPath(timestep));
 }
 
 void SEMproxy::saveSnapshotBin(int timestep) {
@@ -1028,7 +1032,6 @@ void SEMproxy::saveSnapshotBin(int timestep) {
   }
 
   file.close();
-  if (sync_writes_) syncFile(snapshotPath(timestep));
 }
 
 void SEMproxy::saveSnapshot(int timestep) {
@@ -1042,6 +1045,8 @@ void SEMproxy::saveSnapshot(int timestep) {
   } else {
     saveSnapshotBin(timestep);
   }
+
+  if (sync_writes_) syncFile(snapshotPath(timestep));
 }
 
 void SEMproxy::computeInSituQuart(int timestep) {
