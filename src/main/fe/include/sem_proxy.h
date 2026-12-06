@@ -139,7 +139,7 @@ class SEMproxy
   bool use_piloting_ = false;
   std::string piloting_file_;
   Piloting::PilotingMap pilot_map_;
-  size_t snap_now_counter = 0;
+  size_t snap_now_counter = 0, snap_now_target = 0;
 
   real_t in_situ_min_ = 0;
   real_t in_situ_max_ = 0;
