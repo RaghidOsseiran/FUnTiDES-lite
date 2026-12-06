@@ -7,6 +7,7 @@
 #include <string>
 #include <filesystem>
 #include <fstream>
+#include "piloting.h"
 
 #include "insitu_ppm.h"
 
@@ -39,6 +40,10 @@ class SemProxyOptions
   std::string snapshotsFolder = ".";
   bool snapshotsUseCSV = 0;
   bool snapshotsUseHeaders = 0;
+
+  /* Piloting */
+  bool usePiloting = 0;
+  std::string pilotingFile = Piloting::default_file;
 
   std::string seismogramsFolder = "seismograms_recording";
   bool seismoUseHeader = 0;
@@ -76,6 +81,30 @@ class SemProxyOptions
   // flush each snapshot/slice file to disk (fsync) inside the timed region
   bool syncWrites = false;
   std::string metricsFile = "metrics.json";
+
+  // quantized snapshots (lossy compression), written at every snapshot output
+  // step in their own folder; independent of --use-snapshots, so one run can
+  // write the raw and the quantized version of exactly the same field
+  std::string snapshotsQuant = "none";  // none|float32|float16|uint<N>, N in 2..16
+  std::string quantWhere = "gpu";       // gpu|host: where min/max and mapping run
+  std::string quantBounds = "snapshot"; // snapshot|symmetric|fixed
+  float quantAmax = 0.f;                // bound A of [-A, A] for --quant-bounds fixed
+  std::string quantFolder = "quant";
+
+  bool useQuant() const { return snapshotsQuant != "none"; }
+
+  // Number of bits of a "uint<N>" kind, 0 if kind is not of that form.
+  static int quantUintBits(const std::string& kind)
+  {
+    if (kind.rfind("uint", 0) != 0 || kind.size() < 5 || kind.size() > 6) return 0;
+    int bits = 0;
+    for (std::size_t i = 4; i < kind.size(); ++i)
+    {
+      if (kind[i] < '0' || kind[i] > '9') return 0;
+      bits = bits * 10 + (kind[i] - '0');
+    }
+    return bits;
+  }
 
 
   void validate() const
@@ -128,6 +157,29 @@ class SemProxyOptions
       }
       if (ppmWidth != 0 && ppmWidth < 2)
         throw std::runtime_error("ppm-width must be >= 2 (0: automatic)");
+    }
+
+    if (useQuant())
+    {
+      const int bits = quantUintBits(snapshotsQuant);
+      if (snapshotsQuant != "float32" && snapshotsQuant != "float16" &&
+          (bits < 2 || bits > 16))
+        throw std::runtime_error(
+            "--snapshots-quant must be none, float32, float16 or uint<N> with "
+            "N in 2..16 (e.g. uint8, uint12, uint16)");
+      if (quantWhere != "gpu" && quantWhere != "host")
+        throw std::runtime_error("--quant-where must be gpu or host");
+      if (quantBounds != "snapshot" && quantBounds != "symmetric" &&
+          quantBounds != "fixed")
+        throw std::runtime_error(
+            "--quant-bounds must be snapshot, symmetric or fixed");
+      if (quantBounds == "fixed" && !(quantAmax > 0))
+        throw std::runtime_error("--quant-bounds fixed requires --quant-amax > 0");
+      // the header describes the grid by its x, y, z axes (i + j*nx + k*nx*ny)
+      if (mesh != "cartesian")
+        throw std::runtime_error("--snapshots-quant requires --mesh cartesian");
+      if (snapshotsInterval <= 0)
+        throw std::runtime_error("snapshots-interval must be > 0");
     }
   }
 
@@ -197,10 +249,18 @@ class SemProxyOptions
         ("ppm-width", "Image width in pixels, the height follows (default: pixel = smallest node spacing)", cxxopts::value<int>(o.ppmWidth))
         ("sync-writes", "fsync each snapshot/slice/image file after writing it (timed)", cxxopts::value<bool>(o.syncWrites))
         ("metrics-file", "JSON file where run timers and byte counts are written", cxxopts::value<std::string>(o.metricsFile))
+        ("snapshots-quant", "Write quantized snapshots at every snapshot output step: none|float32|float16|uint<N> (N in 2..16, e.g. uint8, uint12, uint16)", cxxopts::value<std::string>(o.snapshotsQuant))
+        ("quant-where", "Where the quantization runs: gpu (host reads only the reduced data) | host (host reads the full field)", cxxopts::value<std::string>(o.quantWhere))
+        ("quant-bounds", "Bounds of the uint mapping: snapshot (min/max of each snapshot) | symmetric (+-max|p| of each snapshot) | fixed (+-quant-amax, clamped)", cxxopts::value<std::string>(o.quantBounds))
+        ("quant-amax", "Amplitude A of the fixed bounds [-A, A] (--quant-bounds fixed)", cxxopts::value<float>(o.quantAmax))
+        ("quant-folder", "Folder where the quantized snapshots are stored (created if missing)", cxxopts::value<std::string>(o.quantFolder))
         ("ins-interval", "In situ timestep interval (default 1)", cxxopts::value<int>(o.inSituInterval))
         ("ins-compute-stats", "Compute the stats of all values in-situ", cxxopts::value<bool>(o.inSituStats))
         ("ins-compute-quartiles", "Compute the values of quartiles (1st, 2nd, 3rd)", cxxopts::value<bool>(o.inSituQuart))
         ("ins-seismos-compute-stats", "Compute in-situ min, max, mean and variance of each seismogram", cxxopts::value<bool>(o.inSituSeismosStats))
-        ("ins-seismos-compute-peaks", "Compute in-situ the absolute peak of each seismogram and its time", cxxopts::value<bool>(o.inSituSeismosPeaks));
+        ("ins-seismos-compute-peaks", "Compute in-situ the absolute peak of each seismogram and its time", cxxopts::value<bool>(o.inSituSeismosPeaks))
+        ("piloting", "Create and read from a shared memory handle used by the piloting executable", cxxopts::value<bool>(o.usePiloting))
+        ("piloting-file", "Filename for the piloting handle (default=\"" + Piloting::default_file + "\")", cxxopts::value<std::string>(o.pilotingFile))
+    ;
   }
 };

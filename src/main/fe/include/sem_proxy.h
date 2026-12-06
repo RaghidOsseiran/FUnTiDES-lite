@@ -12,6 +12,7 @@
 #include <model_struct.h>
 #include <model_unstruct.h>
 #include <solver_factory.h>
+#include <piloting.h>
 #include <utils.h>
 
 #include <cstdint>
@@ -95,6 +96,13 @@ class SEMproxy
   void extractSlice();
   void writeSlice(int timestep);
 
+  // quantized snapshot output (--snapshots-quant), three separately timed
+  // steps: min/max of column i1, mapping into the reduced buffer, file write.
+  // The first two run on the device or on the host (--quant-where).
+  void quantBounds();
+  void quantEncode();
+  void writeQuant(int timestep);
+
   void saveSeismograms(void);
   int getSeismosLoC(void);
 
@@ -126,6 +134,12 @@ class SEMproxy
   bool in_situ_active_ = false;
   bool in_situ_compute_stats_ = false;
   bool in_situ_compute_quarts_ = false;
+
+  /* Piloting */
+  bool use_piloting_ = false;
+  std::string piloting_file_;
+  Piloting::PilotingMap pilot_map_;
+  size_t snap_now_counter = 0;
 
   real_t in_situ_min_ = 0;
   real_t in_situ_max_ = 0;
@@ -160,6 +174,24 @@ class SEMproxy
   int ppm_interval_ = 0;  // steps between two images
   InSituPpm ppm_;
 
+  // quantized snapshots
+  bool is_quant_ = false;
+  std::string quant_folder_;
+  bool quant_is_float_ = false;   // float32/float16 (else linear uint)
+  int quant_bits_ = 0;            // bits per value
+  bool quant_on_gpu_ = true;      // --quant-where
+  std::uint32_t quant_levels_ = 0;  // uint kinds: number of levels
+  std::size_t quant_payload_bytes_ = 0;  // bytes written per snapshot
+  std::size_t quant_units_ = 0;   // loop count: values (float), groups of 8 (uint)
+  // state of the current snapshot, set by quantBounds()
+  float quant_dmin_ = 0, quant_dmax_ = 0;  // min/max of the field
+  float quant_vmin_ = 0, quant_vmax_ = 0;  // bounds of the uint mapping
+  float quant_scale_ = 1;                  // float16: stored value = p / scale
+  std::vector<unsigned char> quant_host_;  // reduced data, host mode
+#ifdef USE_KOKKOS
+  Kokkos::View<unsigned char*, Layout, MemSpace> quant_dev_;  // gpu mode
+#endif
+
   bool sync_writes_ = false;
   SemProxyOptions opt_;  // kept for the metrics file
 
@@ -183,6 +215,11 @@ class SEMproxy
     double insitu_seismos_stats_s = 0;
     double insitu_seismos_peaks_s = 0;
     int insitu_seismos_count = 0;
+    double quant_bounds_s = 0;
+    double quant_encode_s = 0;
+    double quant_write_s = 0;
+    int quant_count = 0;
+    std::uintmax_t quant_bytes = 0;
   } metrics_;
 
   // Physical time of output step `step`. computeOneStep(step) writes p at
@@ -195,6 +232,8 @@ class SEMproxy
   std::string slicePath(int timestep) const;
   void initSlices();
   void initPpm();
+  std::string quantPath(int timestep) const;
+  void initQuant();
   static void syncFile(const std::string& path);
 
   // sismos
