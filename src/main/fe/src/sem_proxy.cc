@@ -415,7 +415,7 @@ void SEMproxy::run()
 {
   time_point<system_clock> startComputeTime, startOutputTime, startSeismoTime, totalComputeTime,
       totalOutputTime, totalSeismoTime, startInSituTime, totalInSituTime,
-      startInSituSeismosTime, totalInSituSeismosTime;
+      startInSituSeismosTime, totalInSituSeismosTime, startPilotingTime, totalPilotingTime;
 
   // steady_clock timers for the metrics file (see RunMetrics)
   using sclock = std::chrono::steady_clock;
@@ -428,7 +428,13 @@ void SEMproxy::run()
   for (int indexTimeSample = 0; indexTimeSample < num_sample_;
        indexTimeSample++)
   {
-    if (pilot_map_.opts->stop)
+    bool stop = false;
+    startPilotingTime = system_clock::now();
+    stop = pilot_map_.opts->stop;
+    snap_time_interval_ = pilot_map_.opts->frequency;
+    snap_now_target = pilot_map_.opts->snap_now;
+    totalPilotingTime += system_clock::now() - startPilotingTime;
+    if (stop)
       break;
 
     startComputeTime = system_clock::now();
@@ -593,11 +599,15 @@ void SEMproxy::run()
       time_point_cast<microseconds>(totalInSituSeismosTime)
           .time_since_epoch()
           .count();
+  float pilotingtime_ms =
+      time_point_cast<microseconds>(totalInSituTime).time_since_epoch().count();
 
   cout << "------------------------------------------------ " << endl;
   cout << "\n---- Elapsed Kernel Time : " << kerneltime_ms / 1E6 << " seconds."
        << endl;
   cout << "---- Elapsed Recording Seismos Time : " << seismotime_ms / 1E6 << " seconds."
+       << endl;
+  cout << "\n---- Elapsed Piloting time : " << pilotingtime_ms / 1E6 << " seconds."
        << endl;
   cout << "---- Elapsed Output Time : " << outputtime_ms / 1E6 << " seconds."
        << endl;
@@ -874,7 +884,7 @@ void SEMproxy::saveSeismograms(void)
     for (int rcv = 0; rcv < rcv_coords_.size(); ++rcv)
       out << ",rcv_" << rcv_coords_[rcv].first;
     out << '\n';
-    
+
     for (int indexTimeSample = 0; indexTimeSample < num_sample_;
        indexTimeSample++)
     {
@@ -1007,12 +1017,8 @@ void SEMproxy::saveSnapshotBin(int timestep) {
 }
 
 void SEMproxy::saveSnapshot(int timestep) {
-  if (snap_time_interval_ !=  pilot_map_.opts->frequency)
-    std::cout << "Snapshot interval changed ! " << snap_time_interval_ << " -> " << pilot_map_.opts->frequency << std::endl;
-  snap_time_interval_ = pilot_map_.opts->frequency;
-
-  bool snap = (timestep % snap_time_interval_) == 0 || (pilot_map_.opts->snap_now > snap_now_counter);
-  snap_now_counter = pilot_map_.opts->snap_now;
+  bool snap = (timestep % snap_time_interval_) == 0 || (snap_now_target > snap_now_counter);
+  snap_now_counter = snap_now_target;
   if (!snap)
     return;
 
@@ -1043,8 +1049,8 @@ void SEMproxy::computeInSituQuart(int timestep) {
 
 void SEMproxy::computeInSituStats(int timestep) {
   const int size = m_mesh->getNumberOfNodes();
-  auto p = pnGlobal;  
-  auto c = i1;  
+  auto p = pnGlobal;
+  auto c = i1;
   auto lambda = KOKKOS_LAMBDA(const int i, real_t& min, real_t & max, real_t& mean) {
       const real_t val = p(i, c);
       min = std::min(min, val);
