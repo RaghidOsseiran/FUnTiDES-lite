@@ -281,23 +281,30 @@ SEMproxy::SEMproxy(const SemProxyOptions& opt)
 
   loadReceiverPositions(opt.receiver_positions_file);
   seismograms_data_folder_ = opt.seismogramsFolder;
+  seismo_use_header_ = opt.seismoUseHeader;
   is_snapshots_ = opt.useSnapshots;
   snap_time_interval_ = opt.snapshotsInterval;
   snap_folder_ = opt.snapshotsFolder;
   snap_use_csv_ = opt.snapshotsUseCSV;
   snap_use_header_ = opt.snapshotsUseHeaders;
-  is_slices_ = opt.useSlices;
-  slice_folder_ = opt.slicesFolder;
-  slice_z_req_ = opt.sliceZ;
-  sync_writes_ = opt.syncWrites;
   is_quant_ = opt.useQuant();
   quant_folder_ = opt.quantFolder;
-  opt_ = opt;
 
   in_situ_interval_ = opt.inSituInterval;
   in_situ_compute_stats_ = opt.inSituStats;
   in_situ_compute_quarts_ = opt.inSituQuart;
   in_situ_active_ = in_situ_compute_stats_ | in_situ_compute_quarts_;
+  in_situ_seismos_compute_stats_ = opt.inSituSeismosStats;
+  in_situ_seismos_compute_peaks_ = opt.inSituSeismosPeaks;
+  in_situ_seismos_active_ =
+      in_situ_seismos_compute_stats_ | in_situ_seismos_compute_peaks_;
+  is_slices_ = opt.useSlices;
+  slice_folder_ = opt.slicesFolder;
+  slice_z_req_ = opt.sliceZ;
+  is_ppm_ = opt.usePpm;
+  ppm_interval_ = opt.ppmInterval > 0 ? opt.ppmInterval : opt.snapshotsInterval;
+  sync_writes_ = opt.syncWrites;
+  opt_ = opt;
 
   /* Piloting */
   use_piloting_ = opt.usePiloting;
@@ -376,7 +383,8 @@ SEMproxy::SEMproxy(const SemProxyOptions& opt)
     dt_ = opt.dt;
   }
   timemax_ = opt.timemax;
-  num_sample_ = timemax_ / dt_;
+  // rounded, not truncated: 1.0f / 0.001f = 999.99994 must give 1000 steps
+  num_sample_ = static_cast<int>(std::lround(timemax_ / dt_));
 
   m_solver = SolverFactory::createSolver(methodType, implemType, meshType,
                                          modelLocation, physicType, order);
@@ -399,13 +407,15 @@ SEMproxy::SEMproxy(const SemProxyOptions& opt)
   std::cout << "Simulated time is " << timemax_ << "s" << std::endl;
 
   if (is_slices_) initSlices();
+  if (is_ppm_) initPpm();
   if (is_quant_) initQuant();
 }
 
 void SEMproxy::run()
 {
   time_point<system_clock> startComputeTime, startOutputTime, startSeismoTime, totalComputeTime,
-      totalOutputTime, totalSeismoTime, startInSituTime, totalInSituTime;
+      totalOutputTime, totalSeismoTime, startInSituTime, totalInSituTime,
+      startInSituSeismosTime, totalInSituSeismosTime;
 
   // steady_clock timers for the metrics file (see RunMetrics)
   using sclock = std::chrono::steady_clock;
@@ -446,6 +456,15 @@ void SEMproxy::run()
 
     const bool is_output_step = (is_snapshots_ || is_slices_ || is_quant_) &&
                                 indexTimeSample % snap_time_interval_ == 0;
+    const bool is_ppm_step =
+        is_ppm_ && indexTimeSample % ppm_interval_ == 0;
+
+    // Image first: in gpu mode it reads the field where the solver left it
+    // (on the GPU). After a slice or a snapshot, pages of the field would
+    // already be on the host and the image would pay for their way back.
+    // Each phase is timed inside output() (see PpmMetrics).
+    if (is_ppm_step)
+      ppm_.output(pnGlobal, i1, indexTimeSample, sampleTime(indexTimeSample));
 
     // Slice before snapshot: the snapshot reads every node on the host, so
     // after it the slice pages would already be host-resident and the
@@ -507,10 +526,11 @@ void SEMproxy::run()
         metrics_.header_bytes +=
             std::filesystem::file_size(snapshotHeaderPath());
     }
-    previous_step_was_output = is_output_step;
+    previous_step_was_output = is_output_step || is_ppm_step;
 
     startSeismoTime = system_clock::now();
-    // Save pressure at receiver
+    // Save pressure at receiver: i1 holds the field just computed (time
+    // sampleTime(indexTimeSample)), the same column as snapshots and slices
     const int order = m_mesh->getOrder();
     for (int p = 0; p < rcv_coords_.size(); ++p)
     {
@@ -525,7 +545,7 @@ void SEMproxy::run()
             int globalNodeOnElement =
                 i + j * (order + 1) + k * (order + 1) * (order + 1);
             varnp1 +=
-                pnGlobal(nodeIdx, i2) * rhsWeightsRcv(p, globalNodeOnElement);
+                pnGlobal(nodeIdx, i1) * rhsWeightsRcv(p, globalNodeOnElement);
           }
         }
       }
@@ -540,6 +560,13 @@ void SEMproxy::run()
       totalInSituTime += system_clock::now() - startInSituTime;
     }
 
+    // after the recording above: pnAtReceiver(:, indexTimeSample) is ready
+    if (in_situ_seismos_active_) {
+      startInSituSeismosTime = system_clock::now();
+      computeInSituSeismos(indexTimeSample);
+      totalInSituSeismosTime += system_clock::now() - startInSituSeismosTime;
+    }
+
     swap(i1, i2);
 
     auto tmp = solverData.m_i1;
@@ -549,6 +576,7 @@ void SEMproxy::run()
     totalOutputTime += system_clock::now() - startOutputTime;
   }
   metrics_.time_loop_s = secondsBetween(startLoop, sclock::now());
+  if (is_ppm_) ppm_.finalize();  // closes ppm-index.csv
 
   float kerneltime_ms = time_point_cast<microseconds>(totalComputeTime)
                             .time_since_epoch()
@@ -561,6 +589,10 @@ void SEMproxy::run()
 
   float insitutime_ms =
       time_point_cast<microseconds>(totalInSituTime).time_since_epoch().count();
+  float insituseismostime_ms =
+      time_point_cast<microseconds>(totalInSituSeismosTime)
+          .time_since_epoch()
+          .count();
 
   cout << "------------------------------------------------ " << endl;
   cout << "\n---- Elapsed Kernel Time : " << kerneltime_ms / 1E6 << " seconds."
@@ -571,6 +603,11 @@ void SEMproxy::run()
        << endl;
   cout << "---- Elapsed In Situ Time : " << insitutime_ms / 1E6 << " seconds."
        << endl;
+  cout << "---- Elapsed In Situ Seismos Time : " << insituseismostime_ms / 1E6
+       << " seconds." << endl;
+  if (is_ppm_)
+    cout << "---- Elapsed In Situ PPM Time : " << ppm_.metrics().total_s
+         << " seconds (" << ppm_.metrics().count << " images)." << endl;
   cout << "------------------------------------------------ " << endl;
 }
 
@@ -597,6 +634,19 @@ void SEMproxy::init_arrays()
   if (in_situ_compute_quarts_)
     inSituArr =
       allocateVector<vectorReal>(m_mesh->getNumberOfNodes(), "inSituArr");
+
+  if (in_situ_seismos_active_)
+  {
+    const size_t n_rcv = rcv_coords_.size();
+    in_situ_seismos_min_.assign(n_rcv, std::numeric_limits<double>::infinity());
+    in_situ_seismos_max_.assign(n_rcv, -std::numeric_limits<double>::infinity());
+    in_situ_seismos_mean_.assign(n_rcv, 0.0);
+    in_situ_seismos_m2_.assign(n_rcv, 0.0);
+    // -1 so that the first sample always becomes the peak (idxmax keeps the
+    // first index on ties, including an all-zero seismogram)
+    in_situ_seismos_peak_abs_.assign(n_rcv, -1.0);
+    in_situ_seismos_t_peak_.assign(n_rcv, 0.0);
+  }
 }
 
 // Initialize sources
@@ -807,36 +857,69 @@ void SEMproxy::saveSeismograms(void)
 
   std::ofstream out(output_directory / "seismogram_recording.csv");
   if (!out) throw std::runtime_error("Cannot open the file");
-  line_of_contents_ = 0;
-  out << "step,time";
+  // 9 significant digits: every float reads back exactly (the default 6
+  // digits made the adhoc analysis differ from the in-situ one)
+  out << std::setprecision(std::numeric_limits<float>::max_digits10);
 
-  for (int rcv = 0; rcv < rcv_coords_.size(); ++rcv)
-    out << ",rcv_" << rcv_coords_[rcv].first;
+  if (seismo_use_header_) {
+    std::ofstream coords_file(output_directory / "headers.csv");
+    if (!coords_file) throw std::runtime_error("Cannot open the file");
+    coords_file << "id,x,y,z" << std::endl;
+    for (int rcv = 0; rcv < rcv_coords_.size(); ++rcv)
+      coords_file << rcv_coords_[rcv].first << ',' << rcv_coords_[rcv].second[0] << ',' << rcv_coords_[rcv].second[1]
+          << ',' << rcv_coords_[rcv].second[2] << std::endl;
+    coords_file.close();
 
-  for (int rcv = 0; rcv < rcv_coords_.size(); ++rcv)
-    out << ",rcv_" << rcv_coords_[rcv].first << "_x" << ",rcv_"
-        << rcv_coords_[rcv].first << "_y" << ",rcv_" << rcv_coords_[rcv].first
-        << "_z";
-
-  out << '\n';
-
-  for (int indexTimeSample = 0; indexTimeSample < num_sample_;
+    out << "step,time";
+    for (int rcv = 0; rcv < rcv_coords_.size(); ++rcv)
+      out << ",rcv_" << rcv_coords_[rcv].first;
+    out << '\n';
+    
+    for (int indexTimeSample = 0; indexTimeSample < num_sample_;
        indexTimeSample++)
-  {
-    out << indexTimeSample << ',' << indexTimeSample * dt_;
-    for (int p = 0; p < rcv_coords_.size(); ++p)
     {
-      out << ',' << pnAtReceiver(p, indexTimeSample);
+      // shortest text that reads back as the same float (0.001, not 0.00100000005)
+      out << indexTimeSample << ',' << jsonFloat(sampleTime(indexTimeSample));
+      for (int p = 0; p < rcv_coords_.size(); ++p)
+      {
+        out << ',' << pnAtReceiver(p, indexTimeSample);
+      }
+
+      out << '\n';
     }
 
-    for (int p = 0; p < rcv_coords_.size(); ++p)
-    {
-      out << ',' << rcv_coords_[p].second[0] << ',' << rcv_coords_[p].second[1]
-          << ',' << rcv_coords_[p].second[2];
-    }
+  } else {
+
+    out << "step,time";
+
+    for (int rcv = 0; rcv < rcv_coords_.size(); ++rcv)
+      out << ",rcv_" << rcv_coords_[rcv].first;
+
+    for (int rcv = 0; rcv < rcv_coords_.size(); ++rcv)
+      out << ",rcv_" << rcv_coords_[rcv].first << "_x" << ",rcv_"
+          << rcv_coords_[rcv].first << "_y" << ",rcv_" << rcv_coords_[rcv].first
+          << "_z";
 
     out << '\n';
-    line_of_contents_++;
+
+    for (int indexTimeSample = 0; indexTimeSample < num_sample_;
+        indexTimeSample++)
+    {
+      // shortest text that reads back as the same float (0.001, not 0.00100000005)
+      out << indexTimeSample << ',' << jsonFloat(sampleTime(indexTimeSample));
+      for (int p = 0; p < rcv_coords_.size(); ++p)
+      {
+        out << ',' << pnAtReceiver(p, indexTimeSample);
+      }
+
+      for (int p = 0; p < rcv_coords_.size(); ++p)
+      {
+        out << ',' << rcv_coords_[p].second[0] << ',' << rcv_coords_[p].second[1]
+            << ',' << rcv_coords_[p].second[2];
+      }
+
+      out << '\n';
+    }
   }
 
   out.close();
@@ -940,6 +1023,172 @@ void SEMproxy::saveSnapshot(int timestep) {
   }
 }
 
+void SEMproxy::computeInSituQuart(int timestep) {
+  const int size = m_mesh->getNumberOfNodes();
+  auto view = Kokkos::subview(pnGlobal, Kokkos::ALL(), i1);
+
+  Kokkos::deep_copy(inSituArr, view);
+  Kokkos::sort(inSituArr);
+  /* each index computed on its own: 2*((size-1)/4) is not (size-1)/2 when
+     size-1 is not a multiple of 4 (e.g. ex=25, order 2) */
+  const size_t last = size - 1;
+  in_situ_quartiles_[0] = inSituArr(last / 4);
+  in_situ_quartiles_[1] = inSituArr(last / 2);
+  in_situ_quartiles_[2] = inSituArr(3 * last / 4);
+
+  std::cout <<
+    "[local]1st: " << in_situ_quartiles_[0] << ", [local]2nd: " << in_situ_quartiles_[1] << ", [local]3rd: " << in_situ_quartiles_[2] << std::endl;
+    // " [global]mean: " << in_situ_mean_ << ", [global]min: " << in_situ_min_ << ", [global]max: " << in_situ_max_ << std::endl;
+}
+
+void SEMproxy::computeInSituStats(int timestep) {
+  const int size = m_mesh->getNumberOfNodes();
+  auto p = pnGlobal;  
+  auto c = i1;  
+  auto lambda = KOKKOS_LAMBDA(const int i, real_t& min, real_t & max, real_t& mean) {
+      const real_t val = p(i, c);
+      min = std::min(min, val);
+      max = std::max(max, val);
+      mean += val / size;
+    };
+
+    real_t mean = 0, ma = pnGlobal(0,i1), mi = pnGlobal(0,i1);
+    Kokkos::parallel_reduce("inSitu", size, lambda, Kokkos::Min<real_t>(mi), Kokkos::Max<real_t>(ma), mean);
+    Kokkos::fence();
+
+    /* number of values already in the global mean: size per previous in-situ step */
+    const size_t K = (in_situ_k_ - 1) * size;
+    if (in_situ_k_ == 1) {
+      in_situ_mean_= mean;
+      in_situ_min_ = mi;
+      in_situ_max_ = ma;
+    } else {
+      /* update old mean and add new elements */
+      in_situ_mean_= in_situ_mean_ * ((real_t)K / (K + size)) + (mean * ((real_t)size / (K + size)));
+      in_situ_min_ = min(mi, in_situ_min_);
+      in_situ_max_ = max(ma, in_situ_max_);
+    }
+
+    std::cout <<
+      "[local]mean: " << mean << ", [local]min: " << mi << ", [local]max: " << ma <<
+      " [global]mean: " << in_situ_mean_ << ", [global]min: " << in_situ_min_ << ", [global]max: " << in_situ_max_ << std::endl;
+}
+
+void SEMproxy::computeInSitu(int timestep) {
+  if (timestep % in_situ_interval_ != 0)
+    return;
+  in_situ_k_++;
+
+  if (in_situ_compute_stats_)
+    computeInSituStats(timestep);
+  if(in_situ_compute_quarts_)
+    computeInSituQuart(timestep);
+  }
+
+void SEMproxy::computeInSituSeismosStats(int timestep) {
+  const double k = static_cast<double>(in_situ_seismos_k_);
+  for (size_t p = 0; p < rcv_coords_.size(); ++p) {
+    const double val = pnAtReceiver(p, timestep);
+    in_situ_seismos_min_[p] = std::min(in_situ_seismos_min_[p], val);
+    in_situ_seismos_max_[p] = std::max(in_situ_seismos_max_[p], val);
+
+    const double delta = val - in_situ_seismos_mean_[p];
+    in_situ_seismos_mean_[p] += delta / k;
+    in_situ_seismos_m2_[p] += delta * (val - in_situ_seismos_mean_[p]);
+  }
+}
+
+void SEMproxy::computeInSituSeismosPeaks(int timestep) {
+  const double t = sampleTime(timestep);
+  for (size_t p = 0; p < rcv_coords_.size(); ++p) {
+    const double abs_val = std::fabs(static_cast<double>(pnAtReceiver(p, timestep)));
+    if (abs_val > in_situ_seismos_peak_abs_[p]) {
+      in_situ_seismos_peak_abs_[p] = abs_val;
+      in_situ_seismos_t_peak_[p] = t;
+    }
+  }
+}
+
+void SEMproxy::computeInSituSeismos(int timestep) {
+  if (timestep % in_situ_interval_ != 0)
+    return;
+  in_situ_seismos_k_++;
+  metrics_.insitu_seismos_count++;
+
+  using sclock = std::chrono::steady_clock;
+  if (in_situ_seismos_compute_stats_) {
+    const sclock::time_point t0 = sclock::now();
+    computeInSituSeismosStats(timestep);
+    metrics_.insitu_seismos_stats_s += secondsBetween(t0, sclock::now());
+  }
+  if (in_situ_seismos_compute_peaks_) {
+    const sclock::time_point t0 = sclock::now();
+    computeInSituSeismosPeaks(timestep);
+    metrics_.insitu_seismos_peaks_s += secondsBetween(t0, sclock::now());
+  }
+}
+
+void SEMproxy::saveInSituSeismos(void) {
+  if (!in_situ_seismos_active_)
+    return;
+
+  std::filesystem::path output_directory(seismograms_data_folder_);
+  std::filesystem::create_directories(output_directory);
+  if (!std::filesystem::is_directory(output_directory))
+    throw std::runtime_error("Path exists but it is not a directory");
+
+  const double k = static_cast<double>(in_situ_seismos_k_);
+  const std::filesystem::path results_path = output_directory / "insitu_results.json";
+  std::ofstream out(results_path);
+  if (!out) throw std::runtime_error("Cannot open " + results_path.string());
+
+  out << "{\n"
+      << "  \"simulation\": {\n"
+      << "    \"source\": [" << jsonFloat(src_coord_[0]) << ", "
+      << jsonFloat(src_coord_[1]) << ", " << jsonFloat(src_coord_[2]) << "],\n"
+      << "    \"dt\": " << jsonFloat(dt_) << ",\n"
+      << "    \"num_sample\": " << num_sample_ << ",\n"
+      << "    \"domain\": [" << jsonFloat(domain_size_[0]) << ", "
+      << jsonFloat(domain_size_[1]) << ", " << jsonFloat(domain_size_[2]) << "],\n"
+      << "    \"ins_interval\": " << in_situ_interval_ << ",\n"
+      << "    \"ins_samples\": " << in_situ_seismos_k_ << "\n"
+      << "  },\n"
+      << "  \"receivers\": [";
+  for (size_t p = 0; p < rcv_coords_.size(); ++p) {
+    out << (p ? "," : "") << "\n    {\n"
+        << "      \"rcv\": " << jsonString("rcv_" + std::to_string(rcv_coords_[p].first));
+    if (in_situ_seismos_compute_stats_)
+      out << ",\n      \"min\": " << jsonDouble(in_situ_seismos_min_[p])
+          << ",\n      \"max\": " << jsonDouble(in_situ_seismos_max_[p])
+          << ",\n      \"mean\": " << jsonDouble(in_situ_seismos_mean_[p])
+          << ",\n      \"var\": " << jsonDouble(in_situ_seismos_m2_[p] / k);
+    if (in_situ_seismos_compute_peaks_)
+      out << ",\n      \"peak_abs\": " << jsonDouble(in_situ_seismos_peak_abs_[p])
+          << ",\n      \"t_peak\": " << jsonDouble(in_situ_seismos_t_peak_[p]);
+    out << "\n    }";
+  }
+  out << "\n  ]\n}\n";
+  out.close();
+  if (!out) throw std::runtime_error("Cannot write " + results_path.string());
+
+  // timings, same keys as adhoc_metrics.json ("read" has no in-situ equivalent)
+  const std::filesystem::path metrics_path = output_directory / "insitu_metrics.json";
+  std::ofstream m(metrics_path);
+  if (!m) throw std::runtime_error("Cannot open " + metrics_path.string());
+  m << "{\n";
+  if (in_situ_seismos_compute_stats_)
+    m << "  \"stats\": " << jsonDouble(metrics_.insitu_seismos_stats_s)
+      << (in_situ_seismos_compute_peaks_ ? ",\n" : "\n");
+  if (in_situ_seismos_compute_peaks_)
+    m << "  \"peaks\": " << jsonDouble(metrics_.insitu_seismos_peaks_s) << "\n";
+  m << "}\n";
+  m.close();
+  if (!m) throw std::runtime_error("Cannot write " + metrics_path.string());
+
+  std::cout << "In-situ seismos results save successfully at : "
+            << std::filesystem::absolute(results_path) << std::endl;
+}
+
 std::string SEMproxy::slicePath(int timestep) const {
   return (std::filesystem::path(slice_folder_) /
           ("slice-" + std::to_string(timestep) + ".dat"))
@@ -1035,6 +1284,56 @@ void SEMproxy::writeSlice(int timestep) {
   file.close();
   if (!file) throw std::runtime_error("Cannot write slice file " + path);
   if (sync_writes_) syncFile(path);
+}
+
+// Fill the PpmConfig from the options and give the renderer the coordinates
+// of the node layers on each axis. Called once from the constructor.
+void SEMproxy::initPpm() {
+  const int nx = nb_nodes_[0];
+  const int ny = nb_nodes_[1];
+  const int nz = nb_nodes_[2];
+  const std::size_t plane = std::size_t(nx) * ny;
+  if (std::size_t(m_mesh->getNumberOfNodes()) != plane * nz)
+    throw std::runtime_error("ppm: node count is not nx*ny*nz");
+
+  PpmConfig cfg;
+  cfg.folder = opt_.ppmFolder;
+  cfg.plane = parsePpmPlane(opt_.ppmPlane);
+  cfg.format = parsePpmFormat(opt_.ppmFormat);
+  cfg.colormap = parsePpmColormap(opt_.ppmColormap);
+  cfg.norm = parsePpmNorm(opt_.ppmNorm);
+  cfg.interp = parsePpmInterp(opt_.ppmInterp);
+  cfg.device = parsePpmDevice(opt_.ppmDevice);
+  cfg.symmetric = !opt_.ppmMinMaxBounds;
+  cfg.vmax = opt_.ppmVmax;
+  cfg.vmin = std::isnan(opt_.ppmVmin) ? -opt_.ppmVmax : opt_.ppmVmin;
+  cfg.width = opt_.ppmWidth;
+  cfg.sync_writes = sync_writes_;
+  // default position: the plane goes through the source
+  const int normal_axis = cfg.plane == PpmPlane::XY   ? 2
+                          : cfg.plane == PpmPlane::XZ ? 1
+                                                      : 0;
+  cfg.position =
+      std::isnan(opt_.ppmPos) ? src_coord_[normal_axis] : opt_.ppmPos;
+
+  // node (i, j, k) is i + j*nx + k*nx*ny: one coordinate list per axis
+  std::array<std::vector<float>, 3> coords;
+  for (int i = 0; i < nx; ++i)
+    coords[0].push_back(m_mesh->nodeCoord(i, 0));
+  for (int j = 0; j < ny; ++j)
+    coords[1].push_back(m_mesh->nodeCoord(j * nx, 1));
+  for (int k = 0; k < nz; ++k)
+    coords[2].push_back(m_mesh->nodeCoord(int(k * plane), 2));
+
+  ppm_.init(cfg, coords, m_mesh->getOrder(), dt_, ppm_interval_);
+
+  cout << "PPM images: plane " << opt_.ppmPlane << ", layer " << ppm_.layer()
+       << " at " << ppm_.layerPosition() << " m (requested " << cfg.position
+       << " m), " << ppm_.width() << " x " << ppm_.height() << " pixels of "
+       << ppm_.pixelSize() << " m, every " << ppm_interval_ << " steps, "
+       << opt_.ppmFormat << ", " << opt_.ppmColormap << ", norm "
+       << opt_.ppmNorm << ", interp " << opt_.ppmInterp << ", device "
+       << opt_.ppmDevice << endl;
 }
 
 std::string SEMproxy::quantPath(int timestep) const {
@@ -1319,6 +1618,20 @@ void SEMproxy::writeMetrics() {
       << "    \"slice_z_requested\": " << jsonFloat(slice_z_req_) << ",\n"
       << "    \"slice_k\": " << (is_slices_ ? std::to_string(slice_k_) : "null") << ",\n"
       << "    \"slice_z\": " << (is_slices_ ? jsonFloat(slice_z_) : "null") << ",\n"
+      << "    \"use_ppm\": " << jsonBool(is_ppm_) << ",\n"
+      << "    \"ppm_folder\": " << jsonString(opt_.ppmFolder) << ",\n"
+      << "    \"ppm_interval\": " << ppm_interval_ << ",\n"
+      << "    \"ppm_plane\": " << jsonString(opt_.ppmPlane) << ",\n"
+      << "    \"ppm_layer\": " << (is_ppm_ ? std::to_string(ppm_.layer()) : "null") << ",\n"
+      << "    \"ppm_position\": " << (is_ppm_ ? jsonFloat(ppm_.layerPosition()) : "null") << ",\n"
+      << "    \"ppm_width\": " << (is_ppm_ ? std::to_string(ppm_.width()) : "null") << ",\n"
+      << "    \"ppm_height\": " << (is_ppm_ ? std::to_string(ppm_.height()) : "null") << ",\n"
+      << "    \"ppm_format\": " << jsonString(opt_.ppmFormat) << ",\n"
+      << "    \"ppm_colormap\": " << jsonString(opt_.ppmColormap) << ",\n"
+      << "    \"ppm_norm\": " << jsonString(opt_.ppmNorm) << ",\n"
+      << "    \"ppm_minmax_bounds\": " << jsonBool(opt_.ppmMinMaxBounds) << ",\n"
+      << "    \"ppm_interp\": " << jsonString(opt_.ppmInterp) << ",\n"
+      << "    \"ppm_device\": " << jsonString(opt_.ppmDevice) << ",\n"
       << "    \"sync_writes\": " << jsonBool(sync_writes_) << ",\n"
       << "    \"snapshots_quant\": " << jsonString(opt_.snapshotsQuant) << ",\n"
       << "    \"quant_where\": " << jsonString(opt_.quantWhere) << ",\n"
@@ -1326,6 +1639,9 @@ void SEMproxy::writeMetrics() {
       << "    \"quant_amax\": " << jsonFloat(opt_.quantAmax) << ",\n"
       << "    \"quant_folder\": " << jsonString(quant_folder_) << ",\n"
       << "    \"seismograms_folder\": " << jsonString(seismograms_data_folder_) << ",\n"
+      << "    \"ins_interval\": " << in_situ_interval_ << ",\n"
+      << "    \"ins_seismos_compute_stats\": " << jsonBool(in_situ_seismos_compute_stats_) << ",\n"
+      << "    \"ins_seismos_compute_peaks\": " << jsonBool(in_situ_seismos_compute_peaks_) << ",\n"
       << "    \"metrics_file\": " << jsonString(path) << "\n"
       << "  },\n"
       << "  \"nodes\": " << m_mesh->getNumberOfNodes() << ",\n"
@@ -1346,6 +1662,20 @@ void SEMproxy::writeMetrics() {
       << "  \"slice_bytes\": " << m.slice_bytes << ",\n"
       << "  \"header_bytes\": " << m.header_bytes << ",\n"
       << "  \"seismo_bytes\": " << m.seismo_bytes << ",\n"
+      << "  \"insitu_seismos_stats_s\": " << jsonDouble(m.insitu_seismos_stats_s) << ",\n"
+      << "  \"insitu_seismos_peaks_s\": " << jsonDouble(m.insitu_seismos_peaks_s) << ",\n"
+      << "  \"insitu_seismos_count\": " << m.insitu_seismos_count << ",\n"
+      << "  \"ppm_total_s\": " << jsonDouble(ppm_.metrics().total_s) << ",\n"
+      << "  \"ppm_extract_s\": " << jsonDouble(ppm_.metrics().extract_s) << ",\n"
+      << "  \"ppm_minmax_s\": " << jsonDouble(ppm_.metrics().minmax_s) << ",\n"
+      << "  \"ppm_render_s\": " << jsonDouble(ppm_.metrics().render_s) << ",\n"
+      << "  \"ppm_transfer_s\": " << jsonDouble(ppm_.metrics().transfer_s) << ",\n"
+      << "  \"ppm_encode_s\": " << jsonDouble(ppm_.metrics().encode_s) << ",\n"
+      << "  \"ppm_write_s\": " << jsonDouble(ppm_.metrics().write_s) << ",\n"
+      << "  \"ppm_fsync_s\": " << jsonDouble(ppm_.metrics().fsync_s) << ",\n"
+      << "  \"ppm_count\": " << ppm_.metrics().count << ",\n"
+      << "  \"ppm_image_bytes\": " << ppm_.metrics().image_bytes << ",\n"
+      << "  \"ppm_meta_bytes\": " << ppm_.metrics().meta_bytes << ",\n"
       << "  \"quant_bounds_s\": " << jsonDouble(m.quant_bounds_s) << ",\n"
       << "  \"quant_encode_s\": " << jsonDouble(m.quant_encode_s) << ",\n"
       << "  \"quant_write_s\": " << jsonDouble(m.quant_write_s) << ",\n"
@@ -1359,61 +1689,3 @@ void SEMproxy::writeMetrics() {
   std::cout << "Metrics save successfully at : "
             << std::filesystem::absolute(path) << std::endl;
 }
-void SEMproxy::computeInSituQuart(int timestep) {
-  const int size = m_mesh->getNumberOfNodes();
-  auto view = Kokkos::subview(pnGlobal, Kokkos::ALL(), i1);
-
-  Kokkos::deep_copy(inSituArr, view);
-  Kokkos::sort(inSituArr);
-  size_t key = (size - 1) * 1 / 4;
-  in_situ_quartiles_[0] = inSituArr(key);
-  in_situ_quartiles_[1] = inSituArr(key * 2);
-  in_situ_quartiles_[2] = inSituArr(key * 3);
-
-  std::cout <<
-    "[local]1st: " << inSituArr(key) << ", [local]2nd: " << inSituArr(key * 2) << ", [local]3rd: " << inSituArr(key*3) << std::endl;
-    // " [global]mean: " << in_situ_mean_ << ", [global]min: " << in_situ_min_ << ", [global]max: " << in_situ_max_ << std::endl;
-}
-
-void SEMproxy::computeInSituStats(int timestep) {
-  const int size = m_mesh->getNumberOfNodes();
-  auto p = pnGlobal;
-  auto c = i1;
-  auto lambda = KOKKOS_LAMBDA(const int i, real_t& min, real_t & max, real_t& mean) {
-      const real_t val = p(i, c);
-      min = std::min(min, val);
-      max = std::max(max, val);
-      mean += val / size;
-    };
-
-    real_t mean = 0, ma = pnGlobal(0,i1), mi = pnGlobal(0,i1);
-    Kokkos::parallel_reduce("inSitu", size, lambda, Kokkos::Min<real_t>(mi), Kokkos::Max<real_t>(ma), mean);
-    Kokkos::fence();
-
-    auto K = (timestep - 1) * in_situ_k_;
-    if (in_situ_k_ == 1) {
-      in_situ_mean_= mean;
-      in_situ_min_ = mi;
-      in_situ_max_ = ma;
-    } else {
-      /* update old mean and add new elements */
-      in_situ_mean_= in_situ_mean_ * ((real_t)K / (K + size)) + (mean * ((real_t)size / (K + size)));
-      in_situ_min_ = min(mi, in_situ_min_);
-      in_situ_max_ = max(ma, in_situ_max_);
-    }
-
-    std::cout <<
-      "[local]mean: " << mean << ", [local]min: " << mi << ", [local]max: " << ma <<
-      " [global]mean: " << in_situ_mean_ << ", [global]min: " << in_situ_min_ << ", [global]max: " << in_situ_max_ << std::endl;
-}
-
-void SEMproxy::computeInSitu(int timestep) {
-  if (timestep % in_situ_interval_ != 0)
-    return;
-  in_situ_k_++;
-
-  if (in_situ_compute_stats_)
-    computeInSituStats(timestep);
-  if(in_situ_compute_quarts_)
-    computeInSituQuart(timestep);
-  }

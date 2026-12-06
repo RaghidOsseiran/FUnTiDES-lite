@@ -21,6 +21,7 @@
 #include <variant>
 #include <vector>
 
+#include "insitu_ppm.h"
 #include "sem_proxy_options.h"
 
 /**
@@ -83,6 +84,12 @@ class SEMproxy
   void computeInSituStats(int timestep);
   void computeInSituQuart(int timestep);
   void computeInSitu(int timestep);
+  void computeInSituSeismosStats(int timestep);
+  void computeInSituSeismosPeaks(int timestep);
+  void computeInSituSeismos(int timestep);
+  // Write insitu_results.json / insitu_metrics.json in the seismograms folder
+  // (same layout as adhoc_results.json / adhoc_metrics.json)
+  void saveInSituSeismos(void);
 
   // z-slice output, two separately timed steps: copy layer k of column i1
   // into slice_buf_, then write slice_buf_ to slice-<timestep>.dat
@@ -121,6 +128,39 @@ class SEMproxy
   bool snap_use_csv_ = 0;
   bool snap_use_header_ = 0;
 
+  // in-situ
+  size_t in_situ_interval_ = 0;
+  size_t in_situ_k_ = 0; /* Number of iterations passed in in-situ */
+  bool in_situ_active_ = false;
+  bool in_situ_compute_stats_ = false;
+  bool in_situ_compute_quarts_ = false;
+
+  /* Piloting */
+  bool use_piloting_ = false;
+  std::string piloting_file_;
+  Piloting::PilotingMap pilot_map_;
+  size_t snap_now_counter = 0;
+
+  real_t in_situ_min_ = 0;
+  real_t in_situ_max_ = 0;
+  real_t in_situ_mean_ = 0;
+  real_t in_situ_quartiles_[3] = {0, 0, 0};
+
+  // in-situ seismograms: one value per receiver, updated at each in-situ step
+  // (accumulated in double, like the float64 of pandas in the adhoc script)
+  size_t in_situ_seismos_k_ = 0; /* Number of samples passed in in-situ */
+  bool in_situ_seismos_active_ = false;
+  bool in_situ_seismos_compute_stats_ = false;
+  bool in_situ_seismos_compute_peaks_ = false;
+
+  std::vector<double> in_situ_seismos_min_;
+  std::vector<double> in_situ_seismos_max_;
+  std::vector<double> in_situ_seismos_mean_;
+  std::vector<double> in_situ_seismos_m2_; /* sum of squared deviations (Welford) */
+  std::vector<double> in_situ_seismos_peak_abs_;
+  std::vector<double> in_situ_seismos_t_peak_;
+
+
   // slices
   bool is_slices_ = false;
   std::string slice_folder_;
@@ -128,6 +168,11 @@ class SEMproxy
   float slice_z_ = 0;         // z of that layer
   float slice_z_req_ = 0;     // z asked with --slice-z
   std::vector<float> slice_buf_;  // nx*ny values, allocated once
+
+  // in-situ visualisation (PPM images of a slice), see insitu_ppm.h
+  bool is_ppm_ = false;
+  int ppm_interval_ = 0;  // steps between two images
+  InSituPpm ppm_;
 
   // quantized snapshots
   bool is_quant_ = false;
@@ -167,6 +212,9 @@ class SEMproxy
     std::uintmax_t slice_bytes = 0;
     std::uintmax_t header_bytes = 0;
     std::uintmax_t seismo_bytes = 0;
+    double insitu_seismos_stats_s = 0;
+    double insitu_seismos_peaks_s = 0;
+    int insitu_seismos_count = 0;
     double quant_bounds_s = 0;
     double quant_encode_s = 0;
     double quant_write_s = 0;
@@ -174,36 +222,25 @@ class SEMproxy
     std::uintmax_t quant_bytes = 0;
   } metrics_;
 
+  // Physical time of output step `step`. computeOneStep(step) writes p at
+  // (step + 1) * dt into column i1, and every output (seismograms, snapshots,
+  // slices, in-situ) reads i1 after it: they all describe this time.
+  float sampleTime(int step) const { return (step + 1) * dt_; }
+
   std::string snapshotPath(int timestep) const;
   std::string snapshotHeaderPath() const;
   std::string slicePath(int timestep) const;
   void initSlices();
+  void initPpm();
   std::string quantPath(int timestep) const;
   void initQuant();
   static void syncFile(const std::string& path);
-  // in-situ
-  size_t in_situ_interval_ = 0;
-  size_t in_situ_k_ = 0; /* Number of iterations passed in in-situ */
-  bool in_situ_active_ = false;
-  bool in_situ_compute_stats_ = false;
-  bool in_situ_compute_quarts_ = false;
-
-  /* Piloting */
-  bool use_piloting_ = false;
-  std::string piloting_file_;
-  Piloting::PilotingMap pilot_map_;
-  size_t snap_now_counter = 0;
-
-  real_t in_situ_min_ = 0;
-  real_t in_situ_max_ = 0;
-  real_t in_situ_mean_ = 0;
-  real_t in_situ_quartiles_[3] = {0, 0, 0};
 
   // sismos
   std::ifstream receiver_positions_stream_;
   std::string seismograms_data_folder_;
   std::vector<std::pair<int, std::array<float, 3>>> rcv_coords_ = {};
-  int line_of_contents_;
+  bool seismo_use_header_ = 0;
 
   // physics
   bool isElastic_;
