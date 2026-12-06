@@ -1,0 +1,2 @@
+config,size,interval,snapshots_kept,max,max_ref,max_rel_err,time_mean,time_mean_ref,time_mean_abs_err,reference
+S,50,100,15,1.0114232301712036,1.0114232301712036,0.0,1.8931919504922326e-05,1.8931919504922326e-05,0.0,"every 100 steps (ad-hoc), not in-situ every step"

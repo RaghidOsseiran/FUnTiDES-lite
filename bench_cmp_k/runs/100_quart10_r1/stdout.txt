@@ -1,0 +1,235 @@
++==================================+
+| Initializing SEM Application ... |
++==================================+
+
+Allocate host memory for source and pressure values ...
+All source are currently are coded on middle element.
+Sample 0	: sourceTerm = 0.478306
+Sample 100	: sourceTerm = 164.67
+Sample 200	: sourceTerm = -493.48
+Sample 300	: sourceTerm = 164.67
+Sample 400	: sourceTerm = 0.478306
+Sample 500	: sourceTerm = 4.86051e-06
+Sample 600	: sourceTerm = 0
+Sample 700	: sourceTerm = 0
+Sample 800	: sourceTerm = 0
+Sample 900	: sourceTerm = 0
+Sample 1000	: sourceTerm = 0
+Sample 1100	: sourceTerm = 0
+Sample 1200	: sourceTerm = 0
+Sample 1300	: sourceTerm = 0
+Sample 1400	: sourceTerm = 0
+Element number for the source location: 505050
+
+Number of node is 8120601
+Number of element is 1000000
+Launching the Method sem, the implementation makutu and the mesh is cartesian
+Model is on elements
+Physics type is acoustic
+Order of approximation will be 2
+Time step is 0.001s
+Simulated time is 1.5s
+
++================================= 
+| Running SEM Application ...      
++================================= 
+
+TimeStep=0;  pnGlobal @ elementSource location 505050 after computeOneStep = 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+TimeStep=50;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0445568
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+TimeStep=100;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.545776
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+TimeStep=150;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.73782
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+TimeStep=200;  pnGlobal @ elementSource location 505050 after computeOneStep = -2.04422
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+TimeStep=250;  pnGlobal @ elementSource location 505050 after computeOneStep = -0.364576
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+TimeStep=300;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.915394
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+[local]1st: 0, [local]2nd: 0, [local]3rd: 0
+TimeStep=350;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.159309
+[local]1st: 0, [local]2nd: 0, [local]3rd: 5.32059e-41
+[local]1st: 0, [local]2nd: 0, [local]3rd: 2.86459e-38
+[local]1st: 0, [local]2nd: 0, [local]3rd: 2.72748e-36
+[local]1st: 0, [local]2nd: 0, [local]3rd: 4.92798e-34
+[local]1st: 0, [local]2nd: 0, [local]3rd: 8.45072e-32
+TimeStep=400;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.00537634
+[local]1st: 0, [local]2nd: 0, [local]3rd: 1.93815e-30
+[local]1st: 0, [local]2nd: 0, [local]3rd: 1.91863e-28
+[local]1st: -3.22545e-38, [local]2nd: 0, [local]3rd: 2.87974e-26
+[local]1st: -2.37941e-37, [local]2nd: 0, [local]3rd: 7.64021e-25
+[local]1st: -1.32961e-35, [local]2nd: 0, [local]3rd: 3.52293e-23
+TimeStep=450;  pnGlobal @ elementSource location 505050 after computeOneStep = 4.30991e-05
+[local]1st: -1.0144e-34, [local]2nd: 0, [local]3rd: 4.9402e-21
+[local]1st: -2.05182e-33, [local]2nd: 0, [local]3rd: 3.99567e-20
+[local]1st: -3.12354e-32, [local]2nd: 0, [local]3rd: 4.22198e-18
+[local]1st: -1.49493e-31, [local]2nd: 0, [local]3rd: 3.9597e-16
+[local]1st: -7.13952e-30, [local]2nd: 0, [local]3rd: 2.35424e-15
+TimeStep=500;  pnGlobal @ elementSource location 505050 after computeOneStep = -6.40059e-06
+[local]1st: -2.65802e-29, [local]2nd: 0, [local]3rd: 3.08847e-13
+[local]1st: -3.87644e-28, [local]2nd: 0, [local]3rd: 1.0797e-12
+[local]1st: -4.90612e-27, [local]2nd: 0, [local]3rd: 1.38071e-10
+[local]1st: -1.29005e-26, [local]2nd: 0, [local]3rd: 4.42506e-10
+[local]1st: -2.86138e-25, [local]2nd: 0, [local]3rd: 4.64592e-08
+TimeStep=550;  pnGlobal @ elementSource location 505050 after computeOneStep = -8.45292e-06
+[local]1st: -1.95379e-24, [local]2nd: 4.8159e-38, [local]3rd: 9.13451e-08
+[local]1st: -4.37681e-24, [local]2nd: 1.71968e-35, [local]3rd: 8.25932e-06
+[local]1st: -2.7033e-23, [local]2nd: 5.05126e-33, [local]3rd: 3.42669e-05
+[local]1st: -4.52274e-22, [local]2nd: 1.62234e-30, [local]3rd: 8.13052e-05
+[local]1st: -1.03285e-21, [local]2nd: 4.61237e-28, [local]3rd: 0.000144115
+TimeStep=600;  pnGlobal @ elementSource location 505050 after computeOneStep = -6.16114e-06
+[local]1st: -2.30783e-21, [local]2nd: 7.85325e-26, [local]3rd: 0.000226964
+[local]1st: -1.23507e-20, [local]2nd: 1.59472e-23, [local]3rd: 0.000338046
+[local]1st: -1.35588e-19, [local]2nd: 5.47239e-22, [local]3rd: 0.000489384
+[local]1st: -3.17801e-19, [local]2nd: 4.29026e-20, [local]3rd: 0.000688878
+[local]1st: -5.46149e-19, [local]2nd: 7.263e-18, [local]3rd: 0.000940821
+TimeStep=650;  pnGlobal @ elementSource location 505050 after computeOneStep = -1.57133e-06
+[local]1st: -8.71584e-19, [local]2nd: 1.08948e-15, [local]3rd: 0.00123174
+[local]1st: -3.47434e-18, [local]2nd: 5.29339e-14, [local]3rd: 0.00158024
+[local]1st: -2.52346e-17, [local]2nd: 8.12161e-13, [local]3rd: 0.00197086
+[local]1st: -5.38489e-17, [local]2nd: 1.10537e-10, [local]3rd: 0.00239436
+[local]1st: -1.0215e-16, [local]2nd: 3.65009e-10, [local]3rd: 0.00285831
+TimeStep=700;  pnGlobal @ elementSource location 505050 after computeOneStep = 4.19118e-07
+[local]1st: -1.52178e-16, [local]2nd: 3.81884e-08, [local]3rd: 0.0033314
+[local]1st: -2.17272e-16, [local]2nd: 7.7788e-08, [local]3rd: 0.00384191
+[local]1st: -2.59623e-15, [local]2nd: 1.06661e-06, [local]3rd: 0.00437927
+[local]1st: -1.42542e-14, [local]2nd: 2.50832e-06, [local]3rd: 0.00491964
+[local]1st: -3.57829e-14, [local]2nd: 5.15593e-06, [local]3rd: 0.00545395
+TimeStep=750;  pnGlobal @ elementSource location 505050 after computeOneStep = 2.54639e-07
+[local]1st: -6.15398e-14, [local]2nd: 1.06347e-05, [local]3rd: 0.00594364
+[local]1st: -1.84334e-12, [local]2nd: 1.85337e-05, [local]3rd: 0.00637453
+[local]1st: -7.97864e-12, [local]2nd: 2.77382e-05, [local]3rd: 0.00675289
+[local]1st: -1.38505e-11, [local]2nd: 3.76815e-05, [local]3rd: 0.00707841
+[local]1st: -2.52126e-10, [local]2nd: 4.86117e-05, [local]3rd: 0.00731858
+TimeStep=800;  pnGlobal @ elementSource location 505050 after computeOneStep = -7.20998e-07
+[local]1st: -1.6198e-09, [local]2nd: 5.89248e-05, [local]3rd: 0.00755437
+[local]1st: -3.37353e-09, [local]2nd: 6.83787e-05, [local]3rd: 0.00774031
+[local]1st: -2.73925e-08, [local]2nd: 7.50221e-05, [local]3rd: 0.00779179
+[local]1st: -1.80362e-07, [local]2nd: 7.98915e-05, [local]3rd: 0.00783477
+[local]1st: -3.10001e-07, [local]2nd: 8.38894e-05, [local]3rd: 0.00787077
+TimeStep=850;  pnGlobal @ elementSource location 505050 after computeOneStep = -2.00971e-07
+[local]1st: -4.21174e-07, [local]2nd: 8.81945e-05, [local]3rd: 0.00795605
+[local]1st: -5.20499e-07, [local]2nd: 9.12782e-05, [local]3rd: 0.00804477
+[local]1st: -6.13589e-07, [local]2nd: 9.33659e-05, [local]3rd: 0.00812673
+[local]1st: -6.71703e-07, [local]2nd: 9.45953e-05, [local]3rd: 0.00822344
+[local]1st: -7.76358e-07, [local]2nd: 9.53041e-05, [local]3rd: 0.00827407
+TimeStep=900;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.8757e-06
+[local]1st: -8.68734e-07, [local]2nd: 9.43953e-05, [local]3rd: 0.00830216
+[local]1st: -9.85948e-07, [local]2nd: 9.47167e-05, [local]3rd: 0.00825405
+[local]1st: -1.08411e-06, [local]2nd: 9.6218e-05, [local]3rd: 0.0082479
+[local]1st: -1.1951e-06, [local]2nd: 0.000101461, [local]3rd: 0.00828291
+[local]1st: -1.29889e-06, [local]2nd: 0.000108881, [local]3rd: 0.00839204
+TimeStep=950;  pnGlobal @ elementSource location 505050 after computeOneStep = 3.18631e-06
+[local]1st: -1.38279e-06, [local]2nd: 0.000118695, [local]3rd: 0.00852989
+[local]1st: -1.54104e-06, [local]2nd: 0.000131631, [local]3rd: 0.00869717
+[local]1st: -1.71481e-06, [local]2nd: 0.000148411, [local]3rd: 0.00892335
+[local]1st: -1.93898e-06, [local]2nd: 0.000173526, [local]3rd: 0.00915385
+[local]1st: -2.26066e-06, [local]2nd: 0.000208156, [local]3rd: 0.00941118
+TimeStep=1000;  pnGlobal @ elementSource location 505050 after computeOneStep = 2.97188e-06
+[local]1st: -2.98657e-06, [local]2nd: 0.000261392, [local]3rd: 0.00966371
+[local]1st: -0.000625587, [local]2nd: 0.000342199, [local]3rd: 0.00986227
+[local]1st: -0.00160018, [local]2nd: 0.000462468, [local]3rd: 0.00999294
+[local]1st: -0.00253337, [local]2nd: 0.00062676, [local]3rd: 0.0100951
+[local]1st: -0.0034212, [local]2nd: 0.000835145, [local]3rd: 0.0101764
+TimeStep=1050;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.52085e-06
+[local]1st: -0.00422433, [local]2nd: 0.00104372, [local]3rd: 0.0102373
+[local]1st: -0.00492951, [local]2nd: 0.00123591, [local]3rd: 0.0103018
+[local]1st: -0.00554672, [local]2nd: 0.00139633, [local]3rd: 0.0103549
+[local]1st: -0.0061431, [local]2nd: 0.00152875, [local]3rd: 0.0103909
+[local]1st: -0.0066538, [local]2nd: 0.00162377, [local]3rd: 0.0103938
+TimeStep=1100;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.5539e-07
+[local]1st: -0.00689723, [local]2nd: 0.00167679, [local]3rd: 0.0103415
+[local]1st: -0.00693252, [local]2nd: 0.00168988, [local]3rd: 0.0102491
+[local]1st: -0.00706128, [local]2nd: 0.00165743, [local]3rd: 0.0101807
+[local]1st: -0.00722314, [local]2nd: 0.00161585, [local]3rd: 0.0101721
+[local]1st: -0.0072413, [local]2nd: 0.00154803, [local]3rd: 0.0101898
+TimeStep=1150;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.54411e-07
+[local]1st: -0.00711045, [local]2nd: 0.00144706, [local]3rd: 0.0102202
+[local]1st: -0.00690105, [local]2nd: 0.00132262, [local]3rd: 0.0102604
+[local]1st: -0.00669213, [local]2nd: 0.00117281, [local]3rd: 0.0102525
+[local]1st: -0.00649112, [local]2nd: 0.00101714, [local]3rd: 0.0101691
+[local]1st: -0.00612802, [local]2nd: 0.000862876, [local]3rd: 0.00999388
+TimeStep=1200;  pnGlobal @ elementSource location 505050 after computeOneStep = 4.38501e-07
+[local]1st: -0.00581761, [local]2nd: 0.000750662, [local]3rd: 0.00982399
+[local]1st: -0.0057503, [local]2nd: 0.000683503, [local]3rd: 0.00970707
+[local]1st: -0.00576794, [local]2nd: 0.0006472, [local]3rd: 0.00961593
+[local]1st: -0.00586042, [local]2nd: 0.000629709, [local]3rd: 0.0095687
+[local]1st: -0.00618739, [local]2nd: 0.000627556, [local]3rd: 0.00955354
+TimeStep=1250;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.48295e-07
+[local]1st: -0.00681743, [local]2nd: 0.000628187, [local]3rd: 0.00956234
+[local]1st: -0.00745381, [local]2nd: 0.000640954, [local]3rd: 0.00959606
+[local]1st: -0.00786203, [local]2nd: 0.00066398, [local]3rd: 0.00965624
+[local]1st: -0.00803228, [local]2nd: 0.000723615, [local]3rd: 0.00972892
+[local]1st: -0.00815266, [local]2nd: 0.000836498, [local]3rd: 0.00981651
+TimeStep=1300;  pnGlobal @ elementSource location 505050 after computeOneStep = -3.55282e-06
+[local]1st: -0.00843409, [local]2nd: 0.000962953, [local]3rd: 0.00989374
+[local]1st: -0.00886671, [local]2nd: 0.0010672, [local]3rd: 0.00996337
+[local]1st: -0.00920183, [local]2nd: 0.00116592, [local]3rd: 0.0100638
+[local]1st: -0.00943371, [local]2nd: 0.00128959, [local]3rd: 0.0101289
+[local]1st: -0.00944811, [local]2nd: 0.00150769, [local]3rd: 0.0101557
+TimeStep=1350;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.000543094
+[local]1st: -0.00936131, [local]2nd: 0.00171847, [local]3rd: 0.0101646
+[local]1st: -0.00930356, [local]2nd: 0.00181271, [local]3rd: 0.0101494
+[local]1st: -0.00937114, [local]2nd: 0.0018786, [local]3rd: 0.0101441
+[local]1st: -0.00952345, [local]2nd: 0.00192834, [local]3rd: 0.010163
+[local]1st: -0.00960915, [local]2nd: 0.0019347, [local]3rd: 0.0101847
+TimeStep=1400;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0124416
+[local]1st: -0.00961225, [local]2nd: 0.00190425, [local]3rd: 0.0101965
+[local]1st: -0.00956867, [local]2nd: 0.00187754, [local]3rd: 0.0102136
+[local]1st: -0.00955699, [local]2nd: 0.00185529, [local]3rd: 0.0102374
+[local]1st: -0.00955752, [local]2nd: 0.00181523, [local]3rd: 0.0102942
+[local]1st: -0.00953935, [local]2nd: 0.00175388, [local]3rd: 0.010361
+TimeStep=1450;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0504582
+[local]1st: -0.00949716, [local]2nd: 0.00166515, [local]3rd: 0.0104016
+[local]1st: -0.00943343, [local]2nd: 0.00155882, [local]3rd: 0.0104101
+[local]1st: -0.00939226, [local]2nd: 0.0014365, [local]3rd: 0.0104247
+[local]1st: -0.00935614, [local]2nd: 0.00130507, [local]3rd: 0.0104523
+[local]1st: -0.00928777, [local]2nd: 0.00119186, [local]3rd: 0.0105162
+------------------------------------------------ 
+
+---- Elapsed Kernel Time : 2.84713 seconds.
+---- Elapsed Recording Seismos Time : 0.104891 seconds.
+---- Elapsed Output Time : 0.512275 seconds.
+---- Elapsed In Situ Time : 0.401573 seconds.
+------------------------------------------------ 
+
++================================= 
+| SEM Application Finished.       
++================================= 
+
+Sismo save successfully at : "/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/bench_cmp_k/runs/100_quart10_r1/seismos/seismogram_recording.csv"
+Elapsed Initial Time : 0.410678 seconds.
+Elapsed Compute Time : 3.3817 seconds.
+Elapsed Saving Seismos Time : 0.0221937 seconds.
+Metrics save successfully at : "/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/bench_cmp_k/runs/100_quart10_r1/metrics.json"
+Elapsed TotalExe Time : 3.79939 seconds.
+

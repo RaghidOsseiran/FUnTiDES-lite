@@ -1,0 +1,160 @@
++==================================+
+| Initializing SEM Application ... |
++==================================+
+
+Allocate host memory for source and pressure values ...
+All source are currently are coded on middle element.
+Sample 0	: sourceTerm = 0.478306
+Sample 100	: sourceTerm = 164.67
+Sample 200	: sourceTerm = -493.48
+Sample 300	: sourceTerm = 164.67
+Sample 400	: sourceTerm = 0.478306
+Sample 500	: sourceTerm = 4.86051e-06
+Sample 600	: sourceTerm = 0
+Sample 700	: sourceTerm = 0
+Sample 800	: sourceTerm = 0
+Sample 900	: sourceTerm = 0
+Sample 1000	: sourceTerm = 0
+Sample 1100	: sourceTerm = 0
+Sample 1200	: sourceTerm = 0
+Sample 1300	: sourceTerm = 0
+Sample 1400	: sourceTerm = 0
+Element number for the source location: 505050
+
+Number of node is 8120601
+Number of element is 1000000
+Launching the Method sem, the implementation makutu and the mesh is cartesian
+Model is on elements
+Physics type is acoustic
+Order of approximation will be 2
+Time step is 0.001s
+Simulated time is 1.5s
+
++================================= 
+| Running SEM Application ...      
++================================= 
+
+TimeStep=0;  pnGlobal @ elementSource location 505050 after computeOneStep = 0
+Elapsed Saving Snapshot Time : 1.44353 seconds.
+Elapsed Saving Snapshot Time : 0.307783 seconds.
+Elapsed Saving Snapshot Time : 0.3037 seconds.
+TimeStep=50;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0445568
+Elapsed Saving Snapshot Time : 0.301844 seconds.
+Elapsed Saving Snapshot Time : 0.323088 seconds.
+TimeStep=100;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.545776
+Elapsed Saving Snapshot Time : 0.307243 seconds.
+Elapsed Saving Snapshot Time : 0.309803 seconds.
+Elapsed Saving Snapshot Time : 0.309662 seconds.
+TimeStep=150;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.737819
+Elapsed Saving Snapshot Time : 0.307501 seconds.
+Elapsed Saving Snapshot Time : 0.303573 seconds.
+TimeStep=200;  pnGlobal @ elementSource location 505050 after computeOneStep = -2.04422
+Elapsed Saving Snapshot Time : 0.305757 seconds.
+Elapsed Saving Snapshot Time : 0.39738 seconds.
+Elapsed Saving Snapshot Time : 0.405473 seconds.
+TimeStep=250;  pnGlobal @ elementSource location 505050 after computeOneStep = -0.364575
+Elapsed Saving Snapshot Time : 0.409084 seconds.
+Elapsed Saving Snapshot Time : 0.411276 seconds.
+TimeStep=300;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.915394
+Elapsed Saving Snapshot Time : 0.408824 seconds.
+Elapsed Saving Snapshot Time : 0.405624 seconds.
+Elapsed Saving Snapshot Time : 0.403811 seconds.
+TimeStep=350;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.159309
+Elapsed Saving Snapshot Time : 0.403587 seconds.
+Elapsed Saving Snapshot Time : 0.39221 seconds.
+TimeStep=400;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.00537642
+Elapsed Saving Snapshot Time : 0.403298 seconds.
+Elapsed Saving Snapshot Time : 0.404161 seconds.
+Elapsed Saving Snapshot Time : 0.41399 seconds.
+TimeStep=450;  pnGlobal @ elementSource location 505050 after computeOneStep = 4.29534e-05
+Elapsed Saving Snapshot Time : 0.405512 seconds.
+Elapsed Saving Snapshot Time : 0.401553 seconds.
+TimeStep=500;  pnGlobal @ elementSource location 505050 after computeOneStep = -6.3296e-06
+Elapsed Saving Snapshot Time : 0.404653 seconds.
+Elapsed Saving Snapshot Time : 0.417776 seconds.
+Elapsed Saving Snapshot Time : 0.407279 seconds.
+TimeStep=550;  pnGlobal @ elementSource location 505050 after computeOneStep = -8.56305e-06
+Elapsed Saving Snapshot Time : 0.40226 seconds.
+Elapsed Saving Snapshot Time : 0.400068 seconds.
+TimeStep=600;  pnGlobal @ elementSource location 505050 after computeOneStep = -6.27623e-06
+Elapsed Saving Snapshot Time : 0.402143 seconds.
+Elapsed Saving Snapshot Time : 0.41017 seconds.
+Elapsed Saving Snapshot Time : 0.406094 seconds.
+TimeStep=650;  pnGlobal @ elementSource location 505050 after computeOneStep = -1.73219e-06
+Elapsed Saving Snapshot Time : 0.404916 seconds.
+Elapsed Saving Snapshot Time : 0.400399 seconds.
+TimeStep=700;  pnGlobal @ elementSource location 505050 after computeOneStep = 3.40723e-07
+Elapsed Saving Snapshot Time : 0.403241 seconds.
+Elapsed Saving Snapshot Time : 0.402773 seconds.
+Elapsed Saving Snapshot Time : 0.403561 seconds.
+TimeStep=750;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.32782e-07
+Elapsed Saving Snapshot Time : 0.399181 seconds.
+Elapsed Saving Snapshot Time : 0.420943 seconds.
+TimeStep=800;  pnGlobal @ elementSource location 505050 after computeOneStep = -1.02199e-06
+Elapsed Saving Snapshot Time : 0.403691 seconds.
+Elapsed Saving Snapshot Time : 0.402807 seconds.
+Elapsed Saving Snapshot Time : 0.402929 seconds.
+TimeStep=850;  pnGlobal @ elementSource location 505050 after computeOneStep = -1.86947e-07
+Elapsed Saving Snapshot Time : 0.402974 seconds.
+Elapsed Saving Snapshot Time : 0.399792 seconds.
+TimeStep=900;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.89766e-06
+Elapsed Saving Snapshot Time : 0.402932 seconds.
+Elapsed Saving Snapshot Time : 0.408934 seconds.
+Elapsed Saving Snapshot Time : 0.401423 seconds.
+TimeStep=950;  pnGlobal @ elementSource location 505050 after computeOneStep = 3.22461e-06
+Elapsed Saving Snapshot Time : 0.401257 seconds.
+Elapsed Saving Snapshot Time : 0.403656 seconds.
+TimeStep=1000;  pnGlobal @ elementSource location 505050 after computeOneStep = 3.02706e-06
+Elapsed Saving Snapshot Time : 0.407312 seconds.
+Elapsed Saving Snapshot Time : 0.39683 seconds.
+Elapsed Saving Snapshot Time : 0.403169 seconds.
+TimeStep=1050;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.49162e-06
+Elapsed Saving Snapshot Time : 0.402243 seconds.
+Elapsed Saving Snapshot Time : 0.408541 seconds.
+TimeStep=1100;  pnGlobal @ elementSource location 505050 after computeOneStep = 2.09766e-07
+Elapsed Saving Snapshot Time : 0.400148 seconds.
+Elapsed Saving Snapshot Time : 0.408998 seconds.
+Elapsed Saving Snapshot Time : 0.407791 seconds.
+TimeStep=1150;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.37886e-07
+Elapsed Saving Snapshot Time : 0.404474 seconds.
+Elapsed Saving Snapshot Time : 0.406626 seconds.
+TimeStep=1200;  pnGlobal @ elementSource location 505050 after computeOneStep = 3.28742e-07
+Elapsed Saving Snapshot Time : 0.400173 seconds.
+Elapsed Saving Snapshot Time : 0.401292 seconds.
+Elapsed Saving Snapshot Time : 0.407486 seconds.
+TimeStep=1250;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.24753e-07
+Elapsed Saving Snapshot Time : 0.404597 seconds.
+Elapsed Saving Snapshot Time : 0.401433 seconds.
+TimeStep=1300;  pnGlobal @ elementSource location 505050 after computeOneStep = -3.58325e-06
+Elapsed Saving Snapshot Time : 0.40678 seconds.
+Elapsed Saving Snapshot Time : 0.408525 seconds.
+Elapsed Saving Snapshot Time : 0.402292 seconds.
+TimeStep=1350;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.000543099
+Elapsed Saving Snapshot Time : 0.40196 seconds.
+Elapsed Saving Snapshot Time : 0.41469 seconds.
+TimeStep=1400;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0124416
+Elapsed Saving Snapshot Time : 0.449512 seconds.
+Elapsed Saving Snapshot Time : 0.409541 seconds.
+Elapsed Saving Snapshot Time : 0.40434 seconds.
+TimeStep=1450;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0504582
+Elapsed Saving Snapshot Time : 0.406873 seconds.
+Elapsed Saving Snapshot Time : 0.407468 seconds.
+------------------------------------------------ 
+
+---- Elapsed Kernel Time : 3.99605 seconds.
+---- Elapsed Recording Seismos Time : 0.114195 seconds.
+---- Elapsed Output Time : 30.6042 seconds.
+---- Elapsed In Situ Time : 0 seconds.
+------------------------------------------------ 
+
++================================= 
+| SEM Application Finished.       
++================================= 
+
+Sismo save successfully at : "/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/bench_cmp_k/runs/100_snap20_r2/seismos/seismogram_recording.csv"
+Elapsed Initial Time : 0.517102 seconds.
+Elapsed Compute Time : 34.6432 seconds.
+Elapsed Saving Seismos Time : 0.0427512 seconds.
+Metrics save successfully at : "/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/bench_cmp_k/runs/100_snap20_r2/metrics.json"
+Elapsed TotalExe Time : 35.1812 seconds.
+

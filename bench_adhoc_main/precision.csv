@@ -1,0 +1,4 @@
+config,size,interval,snapshots_kept,max,max_ref,max_rel_err,time_mean,time_mean_ref,time_mean_abs_err,reference
+S,50,100,15,1.0114234685897827,1.0114234685897827,0.0,1.8929537289980734e-05,1.8929537289980734e-05,0.0,"every 100 steps (ad-hoc), not in-situ every step"
+M,100,100,15,2.5626089572906494,2.5626089572906494,0.0,1.9824172009471413e-05,1.9824172009471413e-05,0.0,"every 100 steps (ad-hoc), not in-situ every step"
+L,200,100,15,14.284466743469238,14.284466743469238,0.0,1.9920851391199734e-05,1.9920851391199734e-05,0.0,"every 100 steps (ad-hoc), not in-situ every step"

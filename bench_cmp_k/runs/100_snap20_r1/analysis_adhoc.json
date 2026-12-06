@@ -1,0 +1,65 @@
+{
+  "format": "bin-header",
+  "dtype": "<f4",
+  "every": 1,
+  "passes": 3,
+  "global": {
+    "snapshots": 75,
+    "nodes_per_snapshot": 8120601,
+    "global_min": -7.206776142120361,
+    "global_max": 3.23188853263855,
+    "step_of_global_max": 280,
+    "global_mean": 1.9673543146046886e-05,
+    "global_variance": 0.00018778723417869913,
+    "time_mean_of_max": 0.3133438342235362,
+    "time_mean_of_mean": 1.967354314604689e-05
+  },
+  "bytes_read_total": 2436180300,
+  "pass1": {
+    "pass": 1,
+    "wall_s": 25.88271052199707,
+    "read_s": 21.215093689024798,
+    "stats_s": 2.009279522986617,
+    "quart_s": 2.6534760119975545,
+    "bytes": 2436180300
+  },
+  "warm_median": {
+    "wall_s": 4.510379894498328,
+    "read_s": 0.20286675743409432,
+    "stats_s": 1.7536434895300772,
+    "quart_s": 2.549868294976477
+  },
+  "warm_spread_wall": 0.0007415563843095071,
+  "per_snapshot_warm_median": {
+    "read_s": 0.002704890099121258,
+    "stats_s": 0.023381913193734363,
+    "quart_s": 0.033998243933019694
+  },
+  "all_passes": [
+    {
+      "pass": 1,
+      "wall_s": 25.88271052199707,
+      "read_s": 21.215093689024798,
+      "stats_s": 2.009279522986617,
+      "quart_s": 2.6534760119975545,
+      "bytes": 2436180300
+    },
+    {
+      "pass": 2,
+      "wall_s": 4.508707543995115,
+      "read_s": 0.202972863917239,
+      "stats_s": 1.7541513330070302,
+      "quart_s": 2.5473799660248915,
+      "bytes": 2436180300
+    },
+    {
+      "pass": 3,
+      "wall_s": 4.5120522450015415,
+      "read_s": 0.20276065095094964,
+      "stats_s": 1.7531356460531242,
+      "quart_s": 2.5523566239280626,
+      "bytes": 2436180300
+    }
+  ],
+  "note": "read_s = workflow cost; stats_s/quart_s = analysis cost"
+}

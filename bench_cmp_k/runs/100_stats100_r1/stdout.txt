@@ -1,0 +1,100 @@
++==================================+
+| Initializing SEM Application ... |
++==================================+
+
+Allocate host memory for source and pressure values ...
+All source are currently are coded on middle element.
+Sample 0	: sourceTerm = 0.478306
+Sample 100	: sourceTerm = 164.67
+Sample 200	: sourceTerm = -493.48
+Sample 300	: sourceTerm = 164.67
+Sample 400	: sourceTerm = 0.478306
+Sample 500	: sourceTerm = 4.86051e-06
+Sample 600	: sourceTerm = 0
+Sample 700	: sourceTerm = 0
+Sample 800	: sourceTerm = 0
+Sample 900	: sourceTerm = 0
+Sample 1000	: sourceTerm = 0
+Sample 1100	: sourceTerm = 0
+Sample 1200	: sourceTerm = 0
+Sample 1300	: sourceTerm = 0
+Sample 1400	: sourceTerm = 0
+Element number for the source location: 505050
+
+Number of node is 8120601
+Number of element is 1000000
+Launching the Method sem, the implementation makutu and the mesh is cartesian
+Model is on elements
+Physics type is acoustic
+Order of approximation will be 2
+Time step is 0.001s
+Simulated time is 1.5s
+
++================================= 
+| Running SEM Application ...      
++================================= 
+
+TimeStep=0;  pnGlobal @ elementSource location 505050 after computeOneStep = 0
+[local]mean: 5.59093e-11, [local]min: 0, [local]max: 0.000454017 [global]mean: 5.59093e-11, [global]min: 0, [global]max: 0.000454017
+TimeStep=50;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0445568
+TimeStep=100;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.545776
+[local]mean: 2.42964e-05, [local]min: -1.02642e-05, [local]max: 2.25475 [global]mean: 2.42958e-05, [global]min: -1.02642e-05, [global]max: 2.25475
+TimeStep=150;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.73782
+TimeStep=200;  pnGlobal @ elementSource location 505050 after computeOneStep = -2.04422
+[local]mean: 0.000277404, [local]min: -7.20678, [local]max: 0.15614 [global]mean: 0.000277385, [global]min: -7.20678, [global]max: 2.25475
+TimeStep=250;  pnGlobal @ elementSource location 505050 after computeOneStep = -0.364576
+TimeStep=300;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.915395
+[local]mean: 2.16932e-05, [local]min: -0.268541, [local]max: 2.56261 [global]mean: 2.17309e-05, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=350;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.159309
+TimeStep=400;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.00537667
+[local]mean: -5.92085e-07, [local]min: -0.131382, [local]max: 0.0973906 [global]mean: -5.86602e-07, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=450;  pnGlobal @ elementSource location 505050 after computeOneStep = 4.27895e-05
+TimeStep=500;  pnGlobal @ elementSource location 505050 after computeOneStep = -6.46244e-06
+[local]mean: -7.64245e-07, [local]min: -0.0873215, [local]max: 0.0527611 [global]mean: -7.64179e-07, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=550;  pnGlobal @ elementSource location 505050 after computeOneStep = -8.511e-06
+TimeStep=600;  pnGlobal @ elementSource location 505050 after computeOneStep = -6.25607e-06
+[local]mean: -9.23337e-07, [local]min: -0.0654417, [local]max: 0.03629 [global]mean: -9.23255e-07, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=650;  pnGlobal @ elementSource location 505050 after computeOneStep = -1.74086e-06
+TimeStep=700;  pnGlobal @ elementSource location 505050 after computeOneStep = 4.90072e-07
+[local]mean: -5.35161e-07, [local]min: -0.0523403, [local]max: 0.0276732 [global]mean: -5.35428e-07, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=750;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.26957e-07
+TimeStep=800;  pnGlobal @ elementSource location 505050 after computeOneStep = -8.10592e-07
+[local]mean: 6.01279e-05, [local]min: -0.043613, [local]max: 0.0344403 [global]mean: 6.00742e-05, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=850;  pnGlobal @ elementSource location 505050 after computeOneStep = -1.99075e-07
+TimeStep=900;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.84148e-06
+[local]mean: -6.98108e-05, [local]min: -0.0747434, [local]max: 0.0337403 [global]mean: -6.96672e-05, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=950;  pnGlobal @ elementSource location 505050 after computeOneStep = 3.34015e-06
+TimeStep=1000;  pnGlobal @ elementSource location 505050 after computeOneStep = 2.98634e-06
+[local]mean: -6.02598e-06, [local]min: -0.0654072, [local]max: 0.032322 [global]mean: -6.11198e-06, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=1050;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.47721e-06
+TimeStep=1100;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.70587e-07
+[local]mean: -6.85188e-07, [local]min: -0.0581406, [local]max: 0.0478373 [global]mean: -6.93987e-07, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=1150;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.18489e-07
+TimeStep=1200;  pnGlobal @ elementSource location 505050 after computeOneStep = 3.75414e-07
+[local]mean: -2.91676e-06, [local]min: -0.104658, [local]max: 0.0469288 [global]mean: -2.9125e-06, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=1250;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.29611e-07
+TimeStep=1300;  pnGlobal @ elementSource location 505050 after computeOneStep = -3.59617e-06
+[local]mean: -1.807e-06, [local]min: -0.0897121, [local]max: 0.0691773 [global]mean: -1.80947e-06, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=1350;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.000543069
+TimeStep=1400;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0124416
+[local]mean: -2.17377e-06, [local]min: -0.0872261, [local]max: 0.054189 [global]mean: -2.17283e-06, [global]min: -7.20678, [global]max: 2.56261
+TimeStep=1450;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0504583
+------------------------------------------------ 
+
+---- Elapsed Kernel Time : 2.94961 seconds.
+---- Elapsed Recording Seismos Time : 0.07713 seconds.
+---- Elapsed Output Time : 0.086514 seconds.
+---- Elapsed In Situ Time : 0.008147 seconds.
+------------------------------------------------ 
+
++================================= 
+| SEM Application Finished.       
++================================= 
+
+Sismo save successfully at : "/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/bench_cmp_k/runs/100_stats100_r1/seismos/seismogram_recording.csv"
+Elapsed Initial Time : 0.422248 seconds.
+Elapsed Compute Time : 3.05831 seconds.
+Elapsed Saving Seismos Time : 0.0220858 seconds.
+Metrics save successfully at : "/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/bench_cmp_k/runs/100_stats100_r1/metrics.json"
+Elapsed TotalExe Time : 3.48709 seconds.
+

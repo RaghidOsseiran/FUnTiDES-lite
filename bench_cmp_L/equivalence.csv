@@ -1,0 +1,2 @@
+config,size,interval,stats_max_diff_over_amplitude,stats_steps_compared,quart_max_diff_over_amplitude,quart_steps_compared
+L,200,100,3.543455761818126e-06,15,7.365813224510913e-07,15

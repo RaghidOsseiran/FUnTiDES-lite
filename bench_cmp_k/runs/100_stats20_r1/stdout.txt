@@ -1,0 +1,160 @@
++==================================+
+| Initializing SEM Application ... |
++==================================+
+
+Allocate host memory for source and pressure values ...
+All source are currently are coded on middle element.
+Sample 0	: sourceTerm = 0.478306
+Sample 100	: sourceTerm = 164.67
+Sample 200	: sourceTerm = -493.48
+Sample 300	: sourceTerm = 164.67
+Sample 400	: sourceTerm = 0.478306
+Sample 500	: sourceTerm = 4.86051e-06
+Sample 600	: sourceTerm = 0
+Sample 700	: sourceTerm = 0
+Sample 800	: sourceTerm = 0
+Sample 900	: sourceTerm = 0
+Sample 1000	: sourceTerm = 0
+Sample 1100	: sourceTerm = 0
+Sample 1200	: sourceTerm = 0
+Sample 1300	: sourceTerm = 0
+Sample 1400	: sourceTerm = 0
+Element number for the source location: 505050
+
+Number of node is 8120601
+Number of element is 1000000
+Launching the Method sem, the implementation makutu and the mesh is cartesian
+Model is on elements
+Physics type is acoustic
+Order of approximation will be 2
+Time step is 0.001s
+Simulated time is 1.5s
+
++================================= 
+| Running SEM Application ...      
++================================= 
+
+TimeStep=0;  pnGlobal @ elementSource location 505050 after computeOneStep = 0
+[local]mean: 5.59093e-11, [local]min: 0, [local]max: 0.000454017 [global]mean: 5.59093e-11, [global]min: 0, [global]max: 0.000454017
+[local]mean: 5.59949e-08, [local]min: -2.99192e-05, [local]max: 0.0298508 [global]mean: 5.59947e-08, [global]min: -2.99192e-05, [global]max: 0.0298508
+[local]mean: 4.56444e-07, [local]min: -2.16076e-05, [local]max: 0.127103 [global]mean: 4.56438e-07, [global]min: -2.99192e-05, [global]max: 0.127103
+TimeStep=50;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0445568
+[local]mean: 2.21019e-06, [local]min: -1.49882e-05, [local]max: 0.429328 [global]mean: 2.21014e-06, [global]min: -2.99192e-05, [global]max: 0.429328
+[local]mean: 8.16977e-06, [local]min: -1.25842e-05, [local]max: 1.13226 [global]mean: 8.16948e-06, [global]min: -2.99192e-05, [global]max: 1.13226
+TimeStep=100;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.545775
+[local]mean: 2.42964e-05, [local]min: -1.02642e-05, [local]max: 2.25475 [global]mean: 2.42952e-05, [global]min: -2.99192e-05, [global]max: 2.25475
+[local]mean: 5.89204e-05, [local]min: -8.70674e-06, [local]max: 3.18161 [global]mean: 5.89169e-05, [global]min: -2.99192e-05, [global]max: 3.18161
+[local]mean: 0.000116958, [local]min: -7.64904e-06, [local]max: 2.58012 [global]mean: 0.00011695, [global]min: -2.99192e-05, [global]max: 3.18161
+TimeStep=150;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.73782
+[local]mean: 0.000190256, [local]min: -0.468932, [local]max: 0.399428 [global]mean: 0.000190243, [global]min: -0.468932, [global]max: 3.18161
+[local]mean: 0.000253716, [local]min: -4.76642, [local]max: 0.219053 [global]mean: 0.000253702, [global]min: -4.76642, [global]max: 3.18161
+TimeStep=200;  pnGlobal @ elementSource location 505050 after computeOneStep = -2.04422
+[local]mean: 0.000277404, [local]min: -7.20678, [local]max: 0.15614 [global]mean: 0.000277397, [global]min: -7.20678, [global]max: 3.18161
+[local]mean: 0.00024867, [local]min: -5.71953, [local]max: 0.122152 [global]mean: 0.000248679, [global]min: -7.20678, [global]max: 3.18161
+[local]mean: 0.000182729, [local]min: -1.58613, [local]max: 0.100546 [global]mean: 0.000182754, [global]min: -7.20678, [global]max: 3.18161
+TimeStep=250;  pnGlobal @ elementSource location 505050 after computeOneStep = -0.364574
+[local]mean: 0.000110012, [local]min: -0.479558, [local]max: 2.01516 [global]mean: 0.000110045, [global]min: -7.20678, [global]max: 3.18161
+[local]mean: 5.41758e-05, [local]min: -0.342255, [local]max: 3.23189 [global]mean: 5.42046e-05, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=300;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.915394
+[local]mean: 2.16928e-05, [local]min: -0.268541, [local]max: 2.56261 [global]mean: 2.1712e-05, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: 6.88652e-06, [local]min: -0.221688, [local]max: 1.39639 [global]mean: 6.89641e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: 1.50051e-06, [local]min: -0.188992, [local]max: 0.568043 [global]mean: 1.50456e-06, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=350;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.159309
+[local]mean: -9.10695e-08, [local]min: -0.164824, [local]max: 0.178586 [global]mean: -8.97304e-08, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -4.90543e-07, [local]min: -0.146199, [local]max: 0.117727 [global]mean: -4.90169e-07, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=400;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.00537639
+[local]mean: -5.9234e-07, [local]min: -0.131381, [local]max: 0.0973906 [global]mean: -5.92234e-07, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -6.34544e-07, [local]min: -0.119326, [local]max: 0.0831867 [global]mean: -6.34496e-07, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -6.67237e-07, [local]min: -0.109292, [local]max: 0.0726539 [global]mean: -6.67196e-07, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=450;  pnGlobal @ elementSource location 505050 after computeOneStep = 4.31472e-05
+[local]mean: -6.99157e-07, [local]min: -0.100829, [local]max: 0.0645198 [global]mean: -6.99114e-07, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -7.31736e-07, [local]min: -0.093589, [local]max: 0.0580413 [global]mean: -7.31688e-07, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=500;  pnGlobal @ elementSource location 505050 after computeOneStep = -6.4841e-06
+[local]mean: -7.6421e-07, [local]min: -0.0873215, [local]max: 0.0527612 [global]mean: -7.64158e-07, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -7.95701e-07, [local]min: -0.0818471, [local]max: 0.0483664 [global]mean: -7.95646e-07, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -8.26886e-07, [local]min: -0.0770163, [local]max: 0.0446437 [global]mean: -8.26828e-07, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=550;  pnGlobal @ elementSource location 505050 after computeOneStep = -8.81505e-06
+[local]mean: -8.58371e-07, [local]min: -0.0727293, [local]max: 0.0414636 [global]mean: -8.58309e-07, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -8.90393e-07, [local]min: -0.0688888, [local]max: 0.0387008 [global]mean: -8.90325e-07, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=600;  pnGlobal @ elementSource location 505050 after computeOneStep = -6.31745e-06
+[local]mean: -9.23006e-07, [local]min: -0.0654417, [local]max: 0.03629 [global]mean: -9.22931e-07, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -9.5524e-07, [local]min: -0.0623203, [local]max: 0.0341591 [global]mean: -9.55161e-07, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -9.87013e-07, [local]min: -0.0594811, [local]max: 0.0322704 [global]mean: -9.8693e-07, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=650;  pnGlobal @ elementSource location 505050 after computeOneStep = -1.62407e-06
+[local]mean: -1.01517e-06, [local]min: -0.0568934, [local]max: 0.0305744 [global]mean: -1.01509e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -9.61612e-07, [local]min: -0.0545195, [local]max: 0.0290562 [global]mean: -9.61768e-07, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=700;  pnGlobal @ elementSource location 505050 after computeOneStep = 5.33041e-07
+[local]mean: -5.34725e-07, [local]min: -0.0523403, [local]max: 0.0276732 [global]mean: -5.36044e-07, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: 1.14481e-06, [local]min: -0.0503252, [local]max: 0.0264229 [global]mean: 1.13933e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: 6.17031e-06, [local]min: -0.0484602, [local]max: 0.0252752 [global]mean: 6.15297e-06, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=750;  pnGlobal @ elementSource location 505050 after computeOneStep = 2.49343e-07
+[local]mean: 1.76921e-05, [local]min: -0.0467289, [local]max: 0.0271451 [global]mean: 1.76502e-05, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: 3.73572e-05, [local]min: -0.045117, [local]max: 0.035371 [global]mean: 3.72819e-05, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=800;  pnGlobal @ elementSource location 505050 after computeOneStep = -8.41231e-07
+[local]mean: 6.01283e-05, [local]min: -0.043613, [local]max: 0.0344403 [global]mean: 6.00365e-05, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: 7.17387e-05, [local]min: -0.0422059, [local]max: 0.0334627 [global]mean: 7.16894e-05, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: 5.65565e-05, [local]min: -0.0596603, [local]max: 0.0325377 [global]mean: 5.66235e-05, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=850;  pnGlobal @ elementSource location 505050 after computeOneStep = -3.14196e-07
+[local]mean: 1.34605e-05, [local]min: -0.0792632, [local]max: 0.0357877 [global]mean: 1.36605e-05, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -3.75358e-05, [local]min: -0.0769369, [local]max: 0.0347872 [global]mean: -3.72876e-05, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=900;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.81471e-06
+[local]mean: -6.98108e-05, [local]min: -0.0747434, [local]max: 0.0337404 [global]mean: -6.9646e-05, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -7.19662e-05, [local]min: -0.0726679, [local]max: 0.0327707 [global]mean: -7.19539e-05, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -5.32988e-05, [local]min: -0.0707035, [local]max: 0.0352683 [global]mean: -5.34018e-05, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=950;  pnGlobal @ elementSource location 505050 after computeOneStep = 3.28337e-06
+[local]mean: -3.06292e-05, [local]min: -0.0688409, [local]max: 0.0342334 [global]mean: -3.07603e-05, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -1.44078e-05, [local]min: -0.0670803, [local]max: 0.0332553 [global]mean: -1.45058e-05, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=1000;  pnGlobal @ elementSource location 505050 after computeOneStep = 2.98428e-06
+[local]mean: -6.02627e-06, [local]min: -0.0654073, [local]max: 0.032322 [global]mean: -6.07914e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -2.5706e-06, [local]min: -0.0638136, [local]max: 0.0314421 [global]mean: -2.59334e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -1.17334e-06, [local]min: -0.0622955, [local]max: 0.0439552 [global]mean: -1.1829e-06, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=1050;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.45455e-06
+[local]mean: -4.30267e-07, [local]min: -0.0608444, [local]max: 0.0498689 [global]mean: -4.3553e-07, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -1.5827e-07, [local]min: -0.0594593, [local]max: 0.048832 [global]mean: -1.60282e-07, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=1100;  pnGlobal @ elementSource location 505050 after computeOneStep = 2.24998e-07
+[local]mean: -6.85643e-07, [local]min: -0.0581406, [local]max: 0.0478373 [global]mean: -6.81691e-07, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -2.05464e-06, [local]min: -0.100016, [local]max: 0.0468808 [global]mean: -2.04394e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -3.59732e-06, [local]min: -0.111327, [local]max: 0.0499444 [global]mean: -3.58479e-06, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=1150;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.40685e-07
+[local]mean: -4.35886e-06, [local]min: -0.109013, [local]max: 0.0489631 [global]mean: -4.35239e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -3.96795e-06, [local]min: -0.106793, [local]max: 0.0479483 [global]mean: -3.97127e-06, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=1200;  pnGlobal @ elementSource location 505050 after computeOneStep = 4.16445e-07
+[local]mean: -2.91754e-06, [local]min: -0.104658, [local]max: 0.0469288 [global]mean: -2.92694e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -1.97688e-06, [local]min: -0.102604, [local]max: 0.0494908 [global]mean: -1.98564e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -1.53085e-06, [local]min: -0.100625, [local]max: 0.0580516 [global]mean: -1.53518e-06, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=1250;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.29356e-07
+[local]mean: -1.49942e-06, [local]min: -0.0987282, [local]max: 0.0809499 [global]mean: -1.49977e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -1.64502e-06, [local]min: -0.0964699, [local]max: 0.0808565 [global]mean: -1.64354e-06, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=1300;  pnGlobal @ elementSource location 505050 after computeOneStep = -3.6279e-06
+[local]mean: -1.80851e-06, [local]min: -0.0897121, [local]max: 0.0691773 [global]mean: -1.80678e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -1.93904e-06, [local]min: -0.12353, [local]max: 0.0504833 [global]mean: -1.93761e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -2.0342e-06, [local]min: -0.182688, [local]max: 0.078193 [global]mean: -2.03313e-06, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=1350;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.000543043
+[local]mean: -2.09941e-06, [local]min: -0.179951, [local]max: 0.0801881 [global]mean: -2.09866e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -2.14276e-06, [local]min: -0.15155, [local]max: 0.0751728 [global]mean: -2.14224e-06, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=1400;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0124416
+[local]mean: -2.1763e-06, [local]min: -0.0872262, [local]max: 0.0541891 [global]mean: -2.17589e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -2.21027e-06, [local]min: -0.0857918, [local]max: 0.0815839 [global]mean: -2.20984e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -2.24774e-06, [local]min: -0.0844129, [local]max: 0.0793647 [global]mean: -2.24726e-06, [global]min: -7.20678, [global]max: 3.23189
+TimeStep=1450;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0504583
+[local]mean: -2.28781e-06, [local]min: -0.0830603, [local]max: 0.0670321 [global]mean: -2.28728e-06, [global]min: -7.20678, [global]max: 3.23189
+[local]mean: -2.32722e-06, [local]min: -0.0817692, [local]max: 0.0516806 [global]mean: -2.32668e-06, [global]min: -7.20678, [global]max: 3.23189
+------------------------------------------------ 
+
+---- Elapsed Kernel Time : 2.95006 seconds.
+---- Elapsed Recording Seismos Time : 0.076806 seconds.
+---- Elapsed Output Time : 0.0964 seconds.
+---- Elapsed In Situ Time : 0.018383 seconds.
+------------------------------------------------ 
+
++================================= 
+| SEM Application Finished.       
++================================= 
+
+Sismo save successfully at : "/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/bench_cmp_k/runs/100_stats20_r1/seismos/seismogram_recording.csv"
+Elapsed Initial Time : 0.410067 seconds.
+Elapsed Compute Time : 3.07067 seconds.
+Elapsed Saving Seismos Time : 0.0241197 seconds.
+Metrics save successfully at : "/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/bench_cmp_k/runs/100_stats20_r1/metrics.json"
+Elapsed TotalExe Time : 3.48767 seconds.
+
