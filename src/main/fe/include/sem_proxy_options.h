@@ -247,7 +247,7 @@ class SemProxyOptions
         ("ppm-interp", "Resampling of the nodes on the pixels: nearest | linear (default) | gll (Lagrange basis of the element)", cxxopts::value<std::string>(o.ppmInterp))
         ("ppm-device", "gpu (default): the image is built by Kokkos kernels, the host reads only the image | host: the slice is read and rendered on the CPU", cxxopts::value<std::string>(o.ppmDevice))
         ("ppm-width", "Image width in pixels, the height follows (default: pixel = smallest node spacing)", cxxopts::value<int>(o.ppmWidth))
-        ("sync-writes", "fsync each snapshot/slice/image file after writing it (timed)", cxxopts::value<bool>(o.syncWrites))
+        ("sync-writes", "fsync each snapshot/slice/image/seismogram file after writing it (timed)", cxxopts::value<bool>(o.syncWrites))
         ("metrics-file", "JSON file where run timers and byte counts are written", cxxopts::value<std::string>(o.metricsFile))
         ("snapshots-quant", "Write quantized snapshots at every snapshot output step: none|float32|float16|uint<N> (N in 2..16, e.g. uint8, uint12, uint16)", cxxopts::value<std::string>(o.snapshotsQuant))
         ("quant-where", "Where the quantization runs: gpu (host reads only the reduced data) | host (host reads the full field)", cxxopts::value<std::string>(o.quantWhere))

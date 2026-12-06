@@ -212,9 +212,15 @@ class SEMproxy
     std::uintmax_t slice_bytes = 0;
     std::uintmax_t header_bytes = 0;
     std::uintmax_t seismo_bytes = 0;
+    double seismo_record_s = 0;  // reading p at the receivers, every step
+    double seismo_write_s = 0;   // seismogram CSV (+ headers.csv), no fsync
+    double seismo_fsync_s = 0;   // fsync of those files (--sync-writes)
     double insitu_seismos_stats_s = 0;
     double insitu_seismos_peaks_s = 0;
     int insitu_seismos_count = 0;
+    double insitu_seismos_write_s = 0;  // insitu_results.json, no fsync
+    double insitu_seismos_fsync_s = 0;  // its fsync (--sync-writes)
+    std::uintmax_t insitu_seismos_bytes = 0;
     double quant_bounds_s = 0;
     double quant_encode_s = 0;
     double quant_write_s = 0;

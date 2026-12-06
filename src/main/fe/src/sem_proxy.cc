@@ -535,6 +535,7 @@ void SEMproxy::run()
     previous_step_was_output = is_output_step || is_ppm_step;
 
     startSeismoTime = system_clock::now();
+    const sclock::time_point t_record = sclock::now();
     // Save pressure at receiver: i1 holds the field just computed (time
     // sampleTime(indexTimeSample)), the same column as snapshots and slices
     const int order = m_mesh->getOrder();
@@ -559,6 +560,7 @@ void SEMproxy::run()
       pnAtReceiver(p, indexTimeSample) = varnp1;
     }
     totalSeismoTime += system_clock::now() -startSeismoTime;
+    metrics_.seismo_record_s += secondsBetween(t_record, sclock::now());
 
     if (in_situ_active_) {
       startInSituTime = system_clock::now();
@@ -860,6 +862,8 @@ float SEMproxy::find_cfl_dt(float cfl_factor)
 
 void SEMproxy::saveSeismograms(void)
 {
+  using sclock = std::chrono::steady_clock;
+  const sclock::time_point t_begin = sclock::now();
   std::filesystem::path output_directory(seismograms_data_folder_);
   bool create = std::filesystem::create_directories(output_directory);
   if (!std::filesystem::is_directory(seismograms_data_folder_))
@@ -933,8 +937,19 @@ void SEMproxy::saveSeismograms(void)
   }
 
   out.close();
+  if (!out) throw std::runtime_error("Cannot write the seismogram file");
+  const sclock::time_point t_write = sclock::now();
+  if (sync_writes_) {
+    syncFile((output_directory / "seismogram_recording.csv").string());
+    if (seismo_use_header_) syncFile((output_directory / "headers.csv").string());
+  }
+  metrics_.seismo_write_s += secondsBetween(t_begin, t_write);
+  metrics_.seismo_fsync_s += secondsBetween(t_write, sclock::now());
   metrics_.seismo_bytes +=
       std::filesystem::file_size(output_directory / "seismogram_recording.csv");
+  if (seismo_use_header_)
+    metrics_.seismo_bytes +=
+        std::filesystem::file_size(output_directory / "headers.csv");
   std::cout <<  "Sismo save successfully at : "
             << std::filesystem::absolute(output_directory / "seismogram_recording.csv")
             << std::endl;
@@ -1143,6 +1158,8 @@ void SEMproxy::saveInSituSeismos(void) {
   if (!std::filesystem::is_directory(output_directory))
     throw std::runtime_error("Path exists but it is not a directory");
 
+  using sclock = std::chrono::steady_clock;
+  const sclock::time_point t_begin = sclock::now();
   const double k = static_cast<double>(in_situ_seismos_k_);
   const std::filesystem::path results_path = output_directory / "insitu_results.json";
   std::ofstream out(results_path);
@@ -1176,6 +1193,11 @@ void SEMproxy::saveInSituSeismos(void) {
   out << "\n  ]\n}\n";
   out.close();
   if (!out) throw std::runtime_error("Cannot write " + results_path.string());
+  const sclock::time_point t_write = sclock::now();
+  if (sync_writes_) syncFile(results_path.string());
+  metrics_.insitu_seismos_write_s += secondsBetween(t_begin, t_write);
+  metrics_.insitu_seismos_fsync_s += secondsBetween(t_write, sclock::now());
+  metrics_.insitu_seismos_bytes += std::filesystem::file_size(results_path);
 
   // timings, same keys as adhoc_metrics.json ("read" has no in-situ equivalent)
   const std::filesystem::path metrics_path = output_directory / "insitu_metrics.json";
@@ -1595,9 +1617,20 @@ void SEMproxy::writeMetrics() {
   std::ofstream out(path);
   if (!out) throw std::runtime_error("Cannot open the metrics file " + path);
 
+  // Cost of one steady_clock::now(), to judge the timers placed around short
+  // per-step work (in-situ seismogram analyses): each such timer adds two calls.
+  using sclock = std::chrono::steady_clock;
+  constexpr int kClockCalls = 1000000;
+  volatile std::int64_t sink = 0;
+  const sclock::time_point c0 = sclock::now();
+  for (int i = 0; i < kClockCalls; ++i)
+    sink = sink + sclock::now().time_since_epoch().count();
+  const double clock_now_s = secondsBetween(c0, sclock::now()) / kClockCalls;
+
   const auto& m = metrics_;
   out << "{\n"
       << "  \"hostname\": " << jsonString(host) << ",\n"
+      << "  \"steady_clock_now_s\": " << jsonDouble(clock_now_s) << ",\n"
       << "  \"options\": {\n"
       << "    \"ex\": " << nb_elements_[0] << ",\n"
       << "    \"ey\": " << nb_elements_[1] << ",\n"
@@ -1671,6 +1704,12 @@ void SEMproxy::writeMetrics() {
       << "  \"insitu_seismos_stats_s\": " << jsonDouble(m.insitu_seismos_stats_s) << ",\n"
       << "  \"insitu_seismos_peaks_s\": " << jsonDouble(m.insitu_seismos_peaks_s) << ",\n"
       << "  \"insitu_seismos_count\": " << m.insitu_seismos_count << ",\n"
+      << "  \"insitu_seismos_write_s\": " << jsonDouble(m.insitu_seismos_write_s) << ",\n"
+      << "  \"insitu_seismos_fsync_s\": " << jsonDouble(m.insitu_seismos_fsync_s) << ",\n"
+      << "  \"insitu_seismos_bytes\": " << m.insitu_seismos_bytes << ",\n"
+      << "  \"seismo_record_s\": " << jsonDouble(m.seismo_record_s) << ",\n"
+      << "  \"seismo_write_s\": " << jsonDouble(m.seismo_write_s) << ",\n"
+      << "  \"seismo_fsync_s\": " << jsonDouble(m.seismo_fsync_s) << ",\n"
       << "  \"ppm_total_s\": " << jsonDouble(ppm_.metrics().total_s) << ",\n"
       << "  \"ppm_extract_s\": " << jsonDouble(ppm_.metrics().extract_s) << ",\n"
       << "  \"ppm_minmax_s\": " << jsonDouble(ppm_.metrics().minmax_s) << ",\n"
