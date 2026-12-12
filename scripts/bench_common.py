@@ -142,6 +142,7 @@ def record_env(args, plan):
         f"git: {sh(f'git -C {REPO} rev-parse --short HEAD')} on "
         f"{sh(f'git -C {REPO} rev-parse --abbrev-ref HEAD')}"
         f"{' (uncommitted changes)' if sh(f'git -C {REPO} status --porcelain --untracked-files=no') else ''}\n"
+        f"kokkos: {sh(f'git -C {REPO}/external/kokkos describe --tags --always')}\n"
         f"cmake cache: {cache}\n" + "\n".join(lines) + "\n"
         f"nvcc: {sh('nvcc --version | tail -2 | head -1')}\n")
     (env / "machine.txt").write_text(

@@ -97,6 +97,14 @@ extrapolées des temps de `bench_SML` et ne sont pas mesurées.
    ```bash
    scripts/campagnes/run_campagnes.sh build
    ```
+   Le dépôt fixe Kokkos 4.1.00, qui ne compile pas avec le CUDA 13 du CREMI. Il
+   faut Kokkos 4.7.04 dans `external/kokkos`. Le script ne touche pas au
+   sous-module s'il est déjà là, et s'arrête avec la commande à lancer s'il est
+   trop vieux :
+   ```bash
+   git -C external/kokkos fetch --tags && git -C external/kokkos checkout 4.7.04
+   ```
+   La version de Kokkos utilisée est écrite dans `env/build.txt`.
 3. **Python.** Le venv du groupe (`~/espaces/travail/venvs/funtides-visu`) a numpy et
    matplotlib, mais pas pandas (nécessaire à `seismos_adhoc.py`) :
    ```bash

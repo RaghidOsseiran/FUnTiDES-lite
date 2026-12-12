@@ -67,7 +67,22 @@ run() {  # run <nom> <commande...> : sortie aussi dans $OUT/<nom>.log
 
 case "$MODE" in
   build)
-    git -C "$REPO" submodule update --init --recursive
+    # Le dépôt fixe Kokkos 4.1.00, qui ne compile pas avec CUDA >= 13 (signature de
+    # cudaMemPrefetchAsync changée). Le groupe compile avec un Kokkos plus récent
+    # (4.7.04) : on n'initialise le sous-module que s'il est vide, sans jamais
+    # remettre de force le commit du dépôt (ce que fait 'git submodule update').
+    KOKKOS=$REPO/external/kokkos
+    if [[ ! -f $KOKKOS/CMakeLists.txt ]]; then
+      git -C "$REPO" submodule update --init external/kokkos
+    fi
+    kv=$(sed -n 's/^set(Kokkos_VERSION_\(MAJOR\|MINOR\|PATCH\) \([0-9]*\)).*/\2/p' "$KOKKOS/CMakeLists.txt" | paste -sd.)
+    cuda=$(nvcc --version 2>/dev/null | sed -n 's/.*release \([0-9]*\)\..*/\1/p')
+    echo "== Kokkos $kv ($(git -C "$KOKKOS" describe --tags --always 2>/dev/null)), nvcc ${cuda:-absent}"
+    if [[ -n $cuda && $cuda -ge 13 && ${kv%%.*} -eq 4 && $(echo "$kv" | cut -d. -f2) -lt 7 ]]; then
+      echo "ERREUR : Kokkos $kv ne compile pas avec CUDA $cuda. Passer le sous-module en 4.7.04 :" >&2
+      echo "  git -C $KOKKOS fetch --tags && git -C $KOKKOS checkout 4.7.04" >&2
+      exit 1
+    fi
     cmake -S "$REPO" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DUSE_KOKKOS=ON -DENABLE_CUDA=ON
     cmake --build "$BUILD" -j "$(nproc)" --target semproxy
     grep -E "^CMAKE_BUILD_TYPE|^Kokkos_ARCH_.*=ON|^Kokkos_ENABLE_CUDA_UVM" "$BUILD/CMakeCache.txt"
