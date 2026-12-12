@@ -25,15 +25,23 @@ What the subject and the report ask, and where it is:
                                       full ad-hoc result (--ins-intervals)
   number of receivers                 --sweep: a grid of receivers on S and M
                                       (the data grows with it, the field does not)
+  CSV format                          format.csv: the ad-hoc runs again in the other
+                                      format (coordinates on every line, 'inline'),
+                                      same receivers, sizes and repetitions
 
 Outputs, in --outdir: runs.csv, summary.csv / summary.md, precision.csv,
-granularity.csv, env/, receivers/, runs/<name>/.
+granularity.csv, format.csv, env/, receivers/, runs/<name>/.
+
+--resume reuses the finished runs and their post-processing results from the
+previous runs.csv (the CSV of repetitions 2+ is deleted, it cannot be analysed
+again): adding a part, e.g. the format comparison, only runs the new runs.
 
 Example (on the measurement machine, with the venv that has numpy + pandas):
   python scripts/bench_seismos.py --outdir ~/espaces/travail/campagnes/bench_seismos
 """
 
 import argparse
+import csv
 import json
 import shutil
 import subprocess
@@ -83,6 +91,10 @@ def receiver_sets(args):
 # ----------------------------------------------------------------------------
 # plan
 # ----------------------------------------------------------------------------
+def other_format(fmt):
+    return "inline" if fmt == "header" else "header"
+
+
 def plan_runs(args, sets):
     syncs = {"off": [False], "on": [True], "both": [False, True]}[args.sync]
     runs = []
@@ -95,20 +107,31 @@ def plan_runs(args, sets):
                 for pos, (case, sync) in enumerate(bc.rotated(base, rep), 1):
                     runs.append({"part": "compare", "config": label, "size": size,
                                  "receivers": rset, "case": case, "sync": sync,
+                                 "format": args.seismo_format,
                                  "interval": 1, "rep": rep, "position": pos,
                                  "name": f"{size}_{rset}_{case}{'_sync' if sync else ''}_r{rep}"})
         for k in args.ins_intervals:  # deterministic results: one run each
             runs.append({"part": "granularity", "config": label, "size": size,
                          "receivers": "ref", "case": "insitu", "sync": False,
+                         "format": args.seismo_format,
                          "interval": k, "rep": 1, "position": 1,
                          "name": f"{size}_ref_insitu_k{k}"})
+        if args.format_compare:  # the ad-hoc runs again, in the other CSV format
+            fmt = other_format(args.seismo_format)
+            for rset in rsets:
+                for rep in range(1, args.reps + 1):
+                    for pos, sync in enumerate(bc.rotated(syncs, rep), 1):
+                        runs.append({"part": "format", "config": label, "size": size,
+                                     "receivers": rset, "case": "adhoc", "sync": sync,
+                                     "format": fmt, "interval": 1, "rep": rep, "position": pos,
+                                     "name": f"{size}_{rset}_adhoc_{fmt}{'_sync' if sync else ''}_r{rep}"})
     return runs
 
 
 def command(run, rundir, args, sets):
     cmd = bc.base_command(args, run["size"], rundir)
     cmd += ["--receiver-positions-file", str(sets[run["receivers"]])]
-    if args.seismo_format == "header":
+    if run["format"] == "header":
         cmd.append("--seismo-use-header")
     if run["case"] == "insitu":
         cmd += ANALYSIS + ["--ins-interval", str(run["interval"])]
@@ -120,15 +143,15 @@ def command(run, rundir, args, sets):
 # ----------------------------------------------------------------------------
 # ad-hoc post-processing: scripts/seismos_adhoc.py
 # ----------------------------------------------------------------------------
-def adhoc(rundir, args, cold):
+def adhoc(rundir, args, cold, fmt):
     seis = rundir / "seismos"
     csv_file = seis / "seismogram_recording.csv"
-    files = [csv_file] + ([seis / "headers.csv"] if args.seismo_format == "header" else [])
+    files = [csv_file] + ([seis / "headers.csv"] if fmt == "header" else [])
     if cold and not bc.drop_from_cache(files):
         return None
     cmd = [args.python, str(args.adhoc_script), "--input-file", str(csv_file),
            "--metrics-file", "../metrics.json"]
-    if args.seismo_format == "header":
+    if fmt == "header":
         cmd.append("--header-file")
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode != 0:
@@ -137,9 +160,9 @@ def adhoc(rundir, args, cold):
     return json.loads((seis / "adhoc_metrics.json").read_text())
 
 
-def post_process(rundir, args):
+def post_process(rundir, args, fmt):
     row = {}
-    cold = adhoc(rundir, args, cold=True)
+    cold = adhoc(rundir, args, cold=True, fmt=fmt)
     if cold is None:
         row["post_note"] = "no posix_fadvise: no cold pass"
     elif "error" in cold:
@@ -148,7 +171,7 @@ def post_process(rundir, args):
     else:
         for k in ("read", "stats", "peaks"):
             row[f"post_cold_{k}_s"] = cold.get(k)
-    warm = [adhoc(rundir, args, cold=False) for _ in range(args.post_passes)]
+    warm = [adhoc(rundir, args, cold=False, fmt=fmt) for _ in range(args.post_passes)]
     for k in ("read", "stats", "peaks"):
         row[f"post_warm_{k}_s"] = sorted(w[k] for w in warm)[len(warm) // 2]
     return row
@@ -263,6 +286,35 @@ def summarise(rows, args):
     return out
 
 
+def summarise_format(rows, args):
+    """Ad-hoc cost per CSV format: the 'compare' ad-hoc runs (args.seismo_format)
+    and the 'format' runs (the other format), same sizes, receivers and syncs."""
+    ok = [r for r in rows if r["status"] == "ok" and r["case"] == "adhoc"
+          and r["part"] in ("compare", "format")]
+    out = []
+    for size, rset, sync, fmt in dict.fromkeys((r["size"], r["receivers"], r["sync"], r["format"])
+                                               for r in ok):
+        grp = [r for r in ok if (r["size"], r["receivers"], r["sync"], r["format"]) == (size, rset, sync, fmt)]
+        line = {"config": args.labels[size], "size": size, "receivers": rset,
+                "n_receivers": grp[0].get("n_receivers"), "sync": sync, "format": fmt, "runs": len(grp)}
+        for r in grp:
+            r["_write"] = fsum(r, ["seismo_write_s", "seismo_fsync_s"])
+        bc.add_stats(line, grp, "seismo_bytes", "bytes")
+        bc.add_stats(line, grp, "_write", "write")
+        bc.add_stats(line, grp, "seismo_fsync_s", "fsync")
+        bc.add_stats(line, grp, "post_cold_read_s", "read_cold")
+        bc.add_stats(line, grp, "post_warm_read_s", "read_warm")
+        out.append(line)
+    # volume and time relative to the default format, same size / receivers / sync
+    ref = {(l["size"], l["receivers"], l["sync"]): l for l in out if l["format"] == args.seismo_format}
+    for l in out:
+        base = ref.get((l["size"], l["receivers"], l["sync"]))
+        for k in ("bytes", "write", "read_cold"):
+            a, b = l.get(f"{k}_median"), base and base.get(f"{k}_median")
+            l[f"{k}_vs_{args.seismo_format}"] = None if not a or not b else a / b
+    return sorted(out, key=lambda l: (l["size"], l["receivers"], l["sync"], l["format"] != args.seismo_format))
+
+
 def write_summary(summary, rows, args):
     bc.write_csv(args.outdir / "summary.csv", summary)
     out = ["# Seismograms: ad-hoc vs in-situ analysis", "",
@@ -345,9 +397,48 @@ def write_summary(summary, rows, args):
                                 r["granularity"].get("t_peak_receivers_differing"),
                                 bc.fmt(fsum(r, ["insitu_seismos_stats_s", "insitu_seismos_peaks_s"]), "s")]
                              for r in gran]), ""]
+    fmt_lines = summarise_format(rows, args)
+    if any(l["format"] != args.seismo_format for l in fmt_lines):
+        bc.write_csv(args.outdir / "format.csv", fmt_lines)
+        d = args.seismo_format
+        out += [f"Ad-hoc CSV format: '{d}' (the campaign's) vs '{other_format(d)}'. header = receiver "
+                "coordinates written once in headers.csv; inline = x, y, z repeated on every line. "
+                f"Ratios = this format / '{d}', same size, receivers and sync.", ""]
+        out += [bc.md_table(["case", "format", "disk", f"disk / {d}", "write (+fsync)", f"write / {d}",
+                             "read: cold | warm", f"cold read / {d}"],
+                            [[f"{l['config']} {l['receivers']} ({l['n_receivers']} rcv)"
+                              + (" sync" if l["sync"] else ""), l["format"],
+                              bc.fmt(l.get("bytes_median"), "B"), bc.fmt(l.get(f"bytes_vs_{d}")),
+                              bc.fmt_range(l, "write"), bc.fmt(l.get(f"write_vs_{d}")),
+                              bc.fmt_range(l, "read_cold") + " | " + bc.fmt(l.get("read_warm_median"), "s"),
+                              bc.fmt(l.get(f"read_cold_vs_{d}"))] for l in fmt_lines]), ""]
     text = "\n".join(out) + "\n"
     (args.outdir / "summary.md").write_text(text)
     print("\n" + text)
+
+
+def previous_rows(args):
+    """runs.csv of an earlier campaign in --outdir: name -> its measured and
+    post-processing columns (not the plan's, which come from the current plan).
+    The precision / granularity results are rebuilt from their flat copies."""
+    path = args.outdir / "runs.csv"
+    if not path.is_file():
+        return {}
+    plan_keys = {"part", "config", "size", "receivers", "case", "sync", "format",
+                 "interval", "rep", "position", "name", "status"}
+    out = {}
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            if r.get("status") != "ok":
+                continue
+            row = {k: v for k, v in r.items() if k not in plan_keys and v not in ("", None)}
+            for key in ("precision", "granularity"):
+                flat = {k[len(key) + 1:]: v for k, v in row.items() if k.startswith(key + "_")}
+                if flat:
+                    row[key] = {k: int(v) if v.lstrip("-").isdigit() else float(v)
+                                for k, v in flat.items()}
+            out[r["name"]] = row
+    return out
 
 
 # ----------------------------------------------------------------------------
@@ -368,6 +459,8 @@ def main():
     ap.add_argument("--seismo-format", default="header", choices=["header", "inline"],
                     help="header: coordinates once in headers.csv (default, the best ad-hoc "
                          "format); inline: x, y, z repeated on every line")
+    ap.add_argument("--no-format-compare", dest="format_compare", action="store_false",
+                    help="do not run the ad-hoc runs again in the other CSV format (format.csv)")
     ap.add_argument("--sync", default="both", choices=["off", "on", "both"])
     ap.add_argument("--post-passes", type=int, default=3, help="warm passes of the ad-hoc script")
     ap.add_argument("--python", default=sys.executable, help="python with numpy and pandas")
@@ -397,23 +490,27 @@ def main():
                          "args": {k: str(v) for k, v in vars(args).items()}})
     bc.warmup(args)
 
+    old = previous_rows(args) if args.resume else {}
     log = bc.CsvLog(args.outdir / "runs.csv")
     t_start = time.time()
     for i, run in enumerate(runs, 1):
         rundir = args.outdir / "runs" / run["name"]
         m, status, reused = bc.run_proxy(command(run, rundir, args, sets), rundir, args.resume)
         row = dict(run, status=status)
-        if m:
+        if m and reused and run["name"] in old:
+            # its CSV may be gone (repetitions 2+): keep the results computed then
+            row.update(old[run["name"]])
+        elif m:
             row.update({k: m.get(k, "") for k in METRIC_KEYS})
             row["num_sample"] = m["options"]["num_sample"]
             row["n_receivers"] = m["options"]["receivers"]
             seis = rundir / "seismos"
-            if run["part"] == "compare" and run["case"] == "adhoc":
-                row.update(post_process(rundir, args))
+            if run["part"] in ("compare", "format") and run["case"] == "adhoc":
+                row.update(post_process(rundir, args, run["format"]))
             elif run["case"] == "insitu" and (run["rep"] == 1 or run["part"] == "granularity"):
                 # ad-hoc on this run's own CSV, which always has every step: same
                 # data, only the computation (and the in-situ sampling) differs
-                res = adhoc(rundir, args, cold=False)
+                res = adhoc(rundir, args, cold=False, fmt=run["format"])
                 if res and "error" not in res:
                     key = "granularity" if run["part"] == "granularity" else "precision"
                     row[key] = compare(seis / "adhoc_results.json", seis / "insitu_results.json", args.dt)

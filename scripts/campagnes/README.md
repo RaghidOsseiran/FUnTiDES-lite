@@ -41,10 +41,10 @@ La colonne « step after output » donne le temps du pas de calcul qui suit une
 sortie. Sur l'hôte, les pages lues doivent revenir sur le GPU (annexe §2), ce qui
 se voit dans cette colonne.
 
-### Sismogrammes (`bench_seismos.py`, 121 runs)
+### Sismogrammes (`bench_seismos.py`, 171 runs)
 
 - **ad-hoc** : le proxy écrit le CSV (avec `--seismo-use-header` : les coordonnées
-  sont écrites une seule fois, c'est le meilleur format ad-hoc). Ensuite
+  sont écrites une seule fois dans `headers.csv`, c'est le meilleur format ad-hoc). Ensuite
   `scripts/seismos_adhoc.py` le relit et l'analyse : lecture à froid (fichier
   retiré du cache avec `posix_fadvise`), puis à chaud.
 - **in-situ** : `--ins-seismos-compute-stats --ins-seismos-compute-peaks` à chaque
@@ -74,6 +74,12 @@ se voit dans cette colonne.
   GPU, l'enregistrement lui-même coûte : l'hôte lit `pnGlobal` à chaque pas en
   mémoire unifiée (mesuré en local : ~5 ms par pas pour 1000 récepteurs en
   taille 50).
+
+- **Format du CSV** (`format.csv`, 50 runs) : les runs ad-hoc sont refaits dans
+  l'autre format (`inline` : x, y, z répétés à chaque ligne, sans
+  `--seismo-use-header`), mêmes tailles, récepteurs, répétitions, avec et sans
+  fsync. Le résumé donne le volume, l'écriture et la relecture, et leur rapport
+  au format `header`. `--no-format-compare` saute cette partie.
 
 Le proxy enregistre maintenant ces temps dans `metrics.json` (steady_clock) :
 `seismo_record_s`, `seismo_write_s`, `seismo_fsync_s`, `insitu_seismos_write_s`,
@@ -126,7 +132,15 @@ extrapolées des temps de `bench_SML` et ne sont pas mesurées.
    (`nvidia-smi`, `who`, `uptime`). Le script avertit si c'est le cas et l'écrit
    dans `env/machine.txt`. Ne pas lancer deux campagnes en même temps.
    Après une coupure, relancer la même commande : `--resume` saute les runs déjà
-   faits.
+   faits, et reprend leurs résultats de post-traitement dans l'ancien `runs.csv`
+   (le CSV des répétitions 2 et suivantes est supprimé : il ne peut pas être
+   réanalysé).
+
+   **Ajouter la comparaison des formats à une campagne déjà faite** : mettre à
+   jour les scripts sur holtzman (`git pull`), puis relancer
+   `scripts/campagnes/run_campagnes.sh seismos` sur le même `OUT`. Seuls les
+   50 runs `*_adhoc_inline*` tournent (environ 10 min, surtout les runs L) ;
+   les 121 autres sont repris tels quels. Ne pas recompiler entre-temps.
 6. **Rapatrier les résultats** sans les images et les CSV bruts, trop lourds pour git :
    ```bash
    rsync -av --exclude 'ppm/' --exclude 'slices/' --exclude 'adhoc_ppm/' \
