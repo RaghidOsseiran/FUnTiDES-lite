@@ -5,6 +5,7 @@ if(COMPILE_SEM)
   add_executable(semproxy
     src/main.cc
     src/sem_proxy.cc
+    src/insitu_ppm.cc
   )
 
   target_include_directories(semproxy
@@ -21,6 +22,7 @@ if(COMPILE_SEM)
       proxy_model_struct
       proxy_model_unstruct
       proxy_utils
+      piloting
       ${STDCXXFS_LIB}
   )
 
