@@ -1429,7 +1429,7 @@ void SEMproxy::initQuant() {
     capacity = quant_units_ * quant_bits_;
   }
 
-  if (quant_rle) {
+  if (quant_rle_) {
     quant_sym_bytes_ = quant_is_float_ ? quant_bits_ / 8
                                        : (quant_bits_ <= 8 ? 1 : 2);
     quant_units_ = n;
@@ -1765,7 +1765,7 @@ void SEMproxy::writeMetrics() {
       << "    \"quant_bounds\": " << jsonString(opt_.quantBounds) << ",\n"
       << "    \"quant_amax\": " << jsonFloat(opt_.quantAmax) << ",\n"
       << "    \"quant_folder\": " << jsonString(quant_folder_) << ",\n"
-      << "    \"quant_rle\": " << jsonString(quant_rle_) << ",\n"
+      << "    \"quant_rle\": " << jsonBool(quant_rle_) << ",\n"
       << "    \"quant_rle_delta\": " << jsonBool(quant_rle_delta_) << ",\n"
       << "    \"seismograms_folder\": " << jsonString(seismograms_data_folder_) << ",\n"
       << "    \"ins_interval\": " << in_situ_interval_ << ",\n"
