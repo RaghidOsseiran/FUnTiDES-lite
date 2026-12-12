@@ -91,6 +91,10 @@ class SemProxyOptions
   float quantAmax = 0.f;                // bound A of [-A, A] for --quant-bounds fixed
   std::string quantFolder = "quant";
 
+  // Lossless stage applied to the quantized snapshots
+  bool quantRle = false; // Run-Length Encoding of the quantized values
+  bool quantRleDelta = false; // difference with the previous node, before RLE
+
   bool useQuant() const { return snapshotsQuant != "none"; }
 
   // Number of bits of a "uint<N>" kind, 0 if kind is not of that form.
@@ -180,6 +184,10 @@ class SemProxyOptions
         throw std::runtime_error("--snapshots-quant requires --mesh cartesian");
       if (snapshotsInterval <= 0)
         throw std::runtime_error("snapshots-interval must be > 0");
+      if (quantRle && !useQuant())
+        throw std::runtime_error("--quant-rle requires --snapshots-quant");
+      if (quantRleDelta && !quantRle)
+        throw std::runtime_error("--quant-rle-delta requires --quant-rle");
     }
   }
 
@@ -253,6 +261,8 @@ class SemProxyOptions
         ("quant-where", "Where the quantization runs: gpu (host reads only the reduced data) | host (host reads the full field)", cxxopts::value<std::string>(o.quantWhere))
         ("quant-bounds", "Bounds of the uint mapping: snapshot (min/max of each snapshot) | symmetric (+-max|p| of each snapshot) | fixed (+-quant-amax, clamped)", cxxopts::value<std::string>(o.quantBounds))
         ("quant-amax", "Amplitude A of the fixed bounds [-A, A] (--quant-bounds fixed)", cxxopts::value<float>(o.quantAmax))
+        ("quant-rle", "Run-length encode the quantized snapshots (lossless, host side; falls back to the raw payload when it does not shrink)", cxxopts::value<bool>(o.quantRle))
+        ("quant-rle-delta", "With --quant-rle: encode the difference with the previous node instead of the value", cxxopts::value<bool>(o.quantRleDelta))
         ("quant-folder", "Folder where the quantized snapshots are stored (created if missing)", cxxopts::value<std::string>(o.quantFolder))
         ("ins-interval", "In situ timestep interval (default 1)", cxxopts::value<int>(o.inSituInterval))
         ("ins-compute-stats", "Compute the stats of all values in-situ", cxxopts::value<bool>(o.inSituStats))

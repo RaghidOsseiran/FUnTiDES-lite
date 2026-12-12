@@ -101,6 +101,7 @@ class SEMproxy
   // The first two run on the device or on the host (--quant-where).
   void quantBounds();
   void quantEncode();
+  void quantRle(); // lossless stage on the reduced buffer (--quant-rle)
   void writeQuant(int timestep);
 
   void saveSeismograms(void);
@@ -188,6 +189,28 @@ class SEMproxy
   float quant_vmin_ = 0, quant_vmax_ = 0;  // bounds of the uint mapping
   float quant_scale_ = 1;                  // float16: stored value = p / scale
   std::vector<unsigned char> quant_host_;  // reduced data, host mode
+
+  // lossless stage (--quant-rle). With it, the reduced buffer holds one
+  bool quant_rle_ = false;
+  bool quant_rle_delta_ = false;
+  int quant_sym_bytes_ = 0;
+  std::vector<unsigned char> quant_rle_buf_;
+  std::vector<unsigned char> quant_pack_buf_;
+
+  const unsigned char* quant_out_ = nullptr;
+  std::size_t quant_out_bytes_ = 0;
+  std::uint32_t quant_out_encoding_ = 0; // 0 raw, 1 rle, 3 delta + rle;
+
+  struct RleStat
+  {
+    int step;
+    std::size_t raw_bytes, out_bytes, runs;
+    std::uint32_t encoding;
+    double encode_s;
+  };
+
+  std::vector<RleStat> rle_stats_;
+
 #ifdef USE_KOKKOS
   Kokkos::View<unsigned char*, Layout, MemSpace> quant_dev_;  // gpu mode
 #endif
@@ -224,6 +247,8 @@ class SEMproxy
     double quant_bounds_s = 0;
     double quant_encode_s = 0;
     double quant_write_s = 0;
+    double quant_rle_s = 0; // Lossless stage (--quant_rle)
+    double quant_rle_fallbacks = 0; // snapshot stored raw: RLE did not shrink
     int quant_count = 0;
     std::uintmax_t quant_bytes = 0;
   } metrics_;
@@ -240,6 +265,7 @@ class SEMproxy
   void initPpm();
   std::string quantPath(int timestep) const;
   void initQuant();
+  void writeRleStats(); // <quant-folder>/rle-stats.csv
   static void syncFile(const std::string& path);
 
   // sismos

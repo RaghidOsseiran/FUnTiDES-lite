@@ -11,6 +11,7 @@
 
 #include <cartesian_struct_builder.h>
 #include <cartesian_unstruct_builder.h>
+#include <rle_codec.h>
 #include <sem_solver_acoustic.h>
 #include <source_and_receiver_utils.h>
 
@@ -198,9 +199,22 @@ struct QuantEncodeFunctor
   double inv;
   double maxq;
   float inv_scale;  // float16: stored value = p * inv_scale
+  bool unpacked = false;
+  int sym_bytes = 0;
 
   PROXY_HOST_DEVICE void operator()(const int u) const
   {
+    if (unpacked && !is_float)
+    {
+      double t = (double(pn(u, col)) - vmin) * inv;
+      t = t < 0 ? 0 : (t > maxq ? maxq : t);
+      const std::uint32_t q = std::uint32_t(t + 0.5);
+      unsigned char* o = out + std::size_t(u) * sym_bytes;
+      o[0] = (unsigned char)(q & 0xffu);
+      if (sym_bytes == 2) o[1] = (unsigned char)(q >> 8);
+      return ;
+    }
+
     if (is_float)
     {
       const float v = pn(u, col);
@@ -288,6 +302,8 @@ SEMproxy::SEMproxy(const SemProxyOptions& opt)
   snap_use_csv_ = opt.snapshotsUseCSV;
   snap_use_header_ = opt.snapshotsUseHeaders;
   is_quant_ = opt.useQuant();
+  quant_rle_ = opt.quantRle;
+  quant_rle_delta_ = opt.quantRleDelta;
   quant_folder_ = opt.quantFolder;
 
   in_situ_interval_ = opt.inSituInterval;
@@ -503,12 +519,14 @@ void SEMproxy::run()
       const sclock::time_point t1 = sclock::now();
       quantEncode();
       const sclock::time_point t2 = sclock::now();
+      if (quant_rle_) quantRle();
       writeQuant(indexTimeSample);
       const sclock::time_point t3 = sclock::now();
 
       metrics_.quant_bounds_s += secondsBetween(t0, t1);
       metrics_.quant_encode_s += secondsBetween(t1, t2);
-      metrics_.quant_write_s += secondsBetween(t2, t3);
+      const double rle_step = quant_rle_ ? rle_stats_.back().encode_s : 0.0;
+      metrics_.quant_write_s += secondsBetween(t2, t3) - rle_step;
       metrics_.quant_count++;
       cout << "Elapsed Saving Quantized Snapshot Time : "
            << secondsBetween(t0, t3) << " seconds." << endl;
@@ -1411,6 +1429,16 @@ void SEMproxy::initQuant() {
     capacity = quant_units_ * quant_bits_;
   }
 
+  if (quant_rle) {
+    quant_sym_bytes_ = quant_is_float_ ? quant_bits_ / 8
+                                       : (quant_bits_ <= 8 ? 1 : 2);
+    quant_units_ = n;
+    capacity = n * quant_sym_bytes_;
+    quant_rle_buf_.assign(quant_payload_bytes_, 0);
+    if (!quant_is_float_ && quant_bits_ % 8 != 0)
+      quant_pack_buf_.assign(quant_payload_bytes_, 0);
+  }
+
   if (quant_on_gpu_) {
 #ifdef USE_KOKKOS
     quant_dev_ = Kokkos::View<unsigned char*, Layout, MemSpace>("quantBuffer",
@@ -1448,7 +1476,10 @@ void SEMproxy::initQuant() {
     << (opt_.quantBounds == "fixed" ? jsonFloat(opt_.quantAmax) : "null")
     << ",\n"
     << "  \"where\": " << jsonString(opt_.quantWhere) << ",\n"
-    << "  \"encoding\": \"raw\",\n"
+    << "  \"encoding\": "
+    << jsonString(!quant_rle_ ? "raw" : (quant_rle_delta_ ? "delta+rle" : "rle"))
+    << ",\n"
+    << "  \"symbol_bytes\": " << quant_sym_bytes_ << ",\n"
     << "  \"payload_bytes\": " << quant_payload_bytes_ << ",\n"
     << "  \"nodes\": " << n << ",\n"
     << "  \"nx\": " << nx << ",\n"
@@ -1540,6 +1571,8 @@ void SEMproxy::quantEncode() {
   const double range = double(quant_vmax_) - double(quant_vmin_);
   f.inv = range > 0 ? f.maxq / range : 0.0;  // constant field: every q is 0
   f.inv_scale = 1.f / quant_scale_;
+  f.unpacked = quant_rle_;
+  f.sym_bytes = quant_sym_bytes_;
   const int units = int(quant_units_);
 
 #ifdef USE_KOKKOS
@@ -1552,6 +1585,38 @@ void SEMproxy::quantEncode() {
 #endif
   f.out = quant_host_.data();
   for (int u = 0; u < units; ++u) f(u);
+}
+
+void SEMproxy::quantRle() {
+  const std::size_t n = m_mesh->getNumberOfNodes();
+  const unsigned char* sym = quant_host_.data();
+#ifdef USE_KOKKOS
+  if (quant_on_gpu_) sym = quant_dev_.data();
+#endif
+  std::size_t runs = 0;
+  const auto t0 = std::chrono::steady_clock::now();
+  const std::size_t sz = rle::encode(sym, n, quant_sym_bytes_, quant_rle_delta_,
+                                    quant_rle_buf_.data(),
+                                    quant_payload_bytes_ - 1, &runs);
+  if (sz != rle::kFail) {
+    quant_out_ = quant_rle_buf_.data();
+    quant_out_bytes_ = sz;
+    quant_out_encoding_ = quant_rle_delta_ ? 3 : 1;
+  } else {
+    if (quant_pack_buf_.empty()){
+      quant_out_ = sym;
+    } else {
+      rle::packBits(sym, n, quant_sym_bytes_, quant_bits_,
+                    quant_pack_buf_.data());
+      quant_out_ = quant_pack_buf_.data();
+    }
+    quant_out_bytes_ = quant_payload_bytes_;
+    quant_out_encoding_ = 0;
+    metrics_.quant_rle_fallbacks++;
+  }
+  const double s = secondsBetween(t0, std::chrono::steady_clock::now());
+  metrics_.quant_rle_s += s;
+  rle_stats_.push_back({-1, quant_payload_bytes_, quant_out_bytes_, runs, quant_out_encoding_, s});
 }
 
 // Write the header and the reduced buffer to qsnap-<timestep>.bin. In gpu
@@ -1567,11 +1632,11 @@ void SEMproxy::writeQuant(int timestep) {
   put(8, kQuantHeaderBytes);
   put(12, quant_is_float_ ? kQuantKindFloat : kQuantKindUint);
   put(16, std::uint32_t(quant_bits_));
-  put(20, std::uint32_t(0));  // encoding: raw
+  put(20, quant_rle_ ? quant_out_encoding_ :  std::uint32_t(0));
   put(24, std::uint32_t(timestep));
   put(28, quant_levels_);
   put(32, std::uint64_t(m_mesh->getNumberOfNodes()));
-  put(40, std::uint64_t(quant_payload_bytes_));
+  put(40, std::uint64_t(quant_rle_ ? quant_out_bytes_ : quant_payload_bytes_));
   put(48, quant_vmin_);
   put(52, quant_vmax_);
   put(56, quant_dmin_);
@@ -1584,11 +1649,17 @@ void SEMproxy::writeQuant(int timestep) {
 #ifdef USE_KOKKOS
   if (quant_on_gpu_) payload = quant_dev_.data();
 #endif
+  std::size_t payload_bytes = quant_payload_bytes_;
+  if (quant_rle_) {
+    payload = quant_out_;
+    payload_bytes = quant_out_bytes_;
+    rle_stats_.back().step = timestep;
+  }
 
   const std::string path = quantPath(timestep);
   std::ofstream file(path, std::ios::binary | std::ios::out);
   file.write(reinterpret_cast<const char*>(hdr), sizeof(hdr));
-  file.write(reinterpret_cast<const char*>(payload), quant_payload_bytes_);
+  file.write(reinterpret_cast<const char*>(payload), payload_bytes);
   file.close();
   if (!file) throw std::runtime_error("Cannot write quantized snapshot " + path);
   if (sync_writes_) syncFile(path);
@@ -1609,7 +1680,24 @@ void SEMproxy::syncFile(const std::string& path) {
     throw std::runtime_error("close " + path + ": " + std::strerror(errno));
 }
 
+void SEMproxy::writeRleStats() {
+  if (!quant_rle_) return ;
+  const std::filesystem::path path = 
+      std::filesystem::path(quant_folder_) / "rle-stats.csv";
+  std::ofstream out(path);
+  if (!out) throw std::runtime_error("Cannot open " + path.string());
+  out << "step,raw_bytes,rle_bytes,ratio,runs,encoding,encode_s\n";
+  for (const RleStat& s : rle_stats_)
+    out << s.step << ',' << s.raw_bytes << ',' << s.out_bytes << ','
+        << jsonDouble(double(s.raw_bytes) / double(s.out_bytes)) << ','
+        << s.runs << ',' << s.encoding << ',' << jsonDouble(s.encode_s)
+        << '\n';
+  out.close();
+  if (!out) throw std::runtime_error("Cannot write " + path.string()); 
+}
+
 void SEMproxy::writeMetrics() {
+  writeRleStats();
   char host[256] = {0};
   if (gethostname(host, sizeof(host) - 1) != 0) std::strcpy(host, "unknown");
 
@@ -1677,6 +1765,8 @@ void SEMproxy::writeMetrics() {
       << "    \"quant_bounds\": " << jsonString(opt_.quantBounds) << ",\n"
       << "    \"quant_amax\": " << jsonFloat(opt_.quantAmax) << ",\n"
       << "    \"quant_folder\": " << jsonString(quant_folder_) << ",\n"
+      << "    \"quant_rle\": " << jsonString(quant_rle_) << ",\n"
+      << "    \"quant_rle_delta\": " << jsonBool(quant_rle_delta_) << ",\n"
       << "    \"seismograms_folder\": " << jsonString(seismograms_data_folder_) << ",\n"
       << "    \"ins_interval\": " << in_situ_interval_ << ",\n"
       << "    \"ins_seismos_compute_stats\": " << jsonBool(in_situ_seismos_compute_stats_) << ",\n"
@@ -1724,6 +1814,8 @@ void SEMproxy::writeMetrics() {
       << "  \"quant_bounds_s\": " << jsonDouble(m.quant_bounds_s) << ",\n"
       << "  \"quant_encode_s\": " << jsonDouble(m.quant_encode_s) << ",\n"
       << "  \"quant_write_s\": " << jsonDouble(m.quant_write_s) << ",\n"
+      << "  \"quant_rle_s\": " << jsonDouble(m.quant_rle_s) << ",\n"
+      << "  \"quant_rle_fallbacks\": " << m.quant_rle_fallbacks << ",\n"
       << "  \"quant_count\": " << m.quant_count << ",\n"
       << "  \"quant_bytes\": " << m.quant_bytes << ",\n"
       << "  \"quant_payload_bytes\": "
