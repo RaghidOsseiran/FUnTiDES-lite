@@ -25,10 +25,10 @@ The sizes are the project's reference configurations S, M and L (see CONFIGS),
 the same for every benchmark of the project; --sizes runs other sizes instead.
 
 Examples
-  python bench_slices.py --outdir ~/espaces/travail/bench --dry-run
-  python bench_slices.py --outdir ~/espaces/travail/bench --receivers receiver_positions.txt
-  python bench_slices.py --outdir ~/espaces/travail/bench --configs S M --reps 5
-  python bench_slices.py --outdir ~/espaces/travail/bench --sizes 80 150
+  python scripts/bench/bench_slices.py --outdir ~/espaces/travail/bench --dry-run
+  python scripts/bench/bench_slices.py --outdir ~/espaces/travail/bench --receivers scripts/bench/receiver_positions.txt
+  python scripts/bench/bench_slices.py --outdir ~/espaces/travail/bench --configs S M --reps 5
+  python scripts/bench/bench_slices.py --outdir ~/espaces/travail/bench --sizes 80 150
 """
 
 import argparse
@@ -49,6 +49,7 @@ except ImportError:  # only needed for the NaN check of the last output
     np = None
 
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
 METRIC_KEYS = ["time_loop_s", "compute_s", "compute_steps", "compute_after_output_s",
                "compute_after_output_steps", "snapshot_write_s", "snapshot_count",
                "slice_extract_s", "slice_write_s", "slice_count", "snapshot_bytes",
@@ -158,7 +159,7 @@ def record_env(args, plan_info):
     (env / "command.txt").write_text(" ".join(map(str, sys.argv)) + "\n")
     (env / "plan.json").write_text(json.dumps(plan_info, indent=2))
     build_info = args.semproxy.resolve().parent.parent / "build_info.txt"
-    for cand in (build_info, HERE / "install" / "build_info.txt"):
+    for cand in (build_info, REPO / "install" / "build_info.txt"):
         if cand.is_file():
             shutil.copy(cand, env / "build_info.txt")
             break
@@ -461,8 +462,8 @@ def main():
     ap.add_argument("--max-gb", type=float, default=20.0,
                     help="refuse to start if the predicted disk use exceeds this (default: %(default)s)")
     ap.add_argument("--no-warmup", action="store_true", help="skip the untimed warm-up run")
-    ap.add_argument("--semproxy", type=Path, default=HERE / "build" / "bin" / "semproxy")
-    ap.add_argument("--viewer", type=Path, default=HERE / "visualise_snapshots.py")
+    ap.add_argument("--semproxy", type=Path, default=REPO / "build" / "bin" / "semproxy")
+    ap.add_argument("--viewer", type=Path, default=REPO / "scripts" / "visualise_snapshots.py")
     ap.add_argument("--python", default=sys.executable, help="python running the viewer")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and the commands only")
     ap.add_argument("extra", nargs="*", help="extra proxy options, after --")

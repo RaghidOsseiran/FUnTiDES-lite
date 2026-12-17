@@ -44,7 +44,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # quant_tools.py
 import quant_tools as qt  # noqa: E402
 
 STATS = ["min", "max", "mean", "std", "q1", "q2", "q3", "absmax", "energy"]

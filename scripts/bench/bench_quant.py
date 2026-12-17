@@ -27,9 +27,9 @@ plus the page-migration penalty paid by the solver step that follows an output
 (compute_after_output_s - steps * normal step). What is left is "unexplained".
 
 Examples
-  python bench_quant.py --outdir ~/espaces/travail/tp3-compression/bench_quant_SML --dry-run
-  python bench_quant.py --outdir ~/espaces/travail/tp3-compression/bench_quant_SML \\
-      --receivers receiver_positions.txt
+  python scripts/bench/bench_quant.py --outdir ~/espaces/travail/tp3-compression/bench_quant_SML --dry-run
+  python scripts/bench/bench_quant.py --outdir ~/espaces/travail/tp3-compression/bench_quant_SML \\
+      --receivers scripts/bench/receiver_positions.txt
 """
 
 import argparse
@@ -47,6 +47,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 from quant_tools import parse_kind, read_qsnap  # noqa: E402
 
@@ -150,7 +151,7 @@ def record_env(args, plan_info):
         + sh(f"grep -E 'CMAKE_BUILD_TYPE|ENABLE_CUDA|USE_KOKKOS|USE_VECTOR|CMAKE_CUDA_COMPILER:|"
              f"Kokkos_ENABLE_(CUDA|OPENMP|SERIAL|CUDA_UVM):|Kokkos_ARCH_.*=ON' "
              f"{build / 'CMakeCache.txt'}") + "\n"
-        f"kokkos: {sh(f'git -C {HERE}/external/kokkos describe --tags --always')}\n"
+        f"kokkos: {sh(f'git -C {REPO}/external/kokkos describe --tags --always')}\n"
         f"nvcc: {sh('/usr/local/cuda-13.4/bin/nvcc --version | tail -n 1')}\n")
     (env / "machine.txt").write_text(
         f"host: {platform.node()}\n"
@@ -457,7 +458,7 @@ def main():
     ap.add_argument("--max-gb", type=float, default=20.0,
                     help="refuse to start if the predicted disk peak exceeds this")
     ap.add_argument("--no-warmup", action="store_true", help="skip the untimed warm-up run")
-    ap.add_argument("--semproxy", type=Path, default=HERE.parent / "build" / "bin" / "semproxy")
+    ap.add_argument("--semproxy", type=Path, default=REPO / "build" / "bin" / "semproxy")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and the commands only")
     ap.add_argument("--summary-only", action="store_true",
                     help="rebuild summary.csv / summary.md from OUTDIR/runs.csv")

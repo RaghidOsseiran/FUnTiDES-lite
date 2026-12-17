@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Figures des campagnes PPM et sismogrammes, pour le rapport.
+"""Figures des mesures PPM et sismogrammes, pour le rapport.
 
 Lit les summary.csv / runs.csv / granularity.csv écrits par bench_ppm.py et
 bench_seismos.py (rien à relancer) et écrit les figures PNG dans
-<campagne>/figures/. Style aligné sur les figures du rapport commun
+<dossier de mesures>/figures/. Style aligné sur les figures du rapport commun
 (rapport_insitu.pdf) : palette Okabe-Ito, barres bordées de noir, hachures
 pour distinguer les variantes, légende encadrée, titre court centré ; les
 explications vont dans la légende LaTeX. Valeurs = médianes des répétitions ;
 barres d'erreur, quand il y en a = [min, max].
 
-  python scripts/plot_campagnes.py --ppm campagnes/jamis/bench_ppm --seismos campagnes/jamis/bench_seismos
+  python scripts/bench/figures/plot_mesures.py --ppm mesures/holtzman/bench_ppm --seismos mesures/holtzman/bench_seismos
 """
 
 import argparse
@@ -28,7 +28,7 @@ GREY, VERM, ORANGE, BLUE = "#999999", "#D55E00", "#E69F00", "#0072B2"
 GREEN, SKY, PINK, DARK = "#009E73", "#56B4E9", "#CC79A7", "#444444"
 INK = "black"
 SIZE_NAME = {50: "S", 100: "M", 200: "L"}
-DT = 0.001  # pas de temps des campagnes (bench_common.REFERENCE)
+DT = 0.001  # pas de temps des mesures (bench_common.REFERENCE)
 CALC = ["extract", "minmax", "render", "transfer", "encode"]
 
 plt.rcParams.update({
@@ -472,7 +472,7 @@ def seismos_granularity(g_rows, out):
     a1.set_title("Amplitude du pic")
     a1.legend(loc="lower right")
     a2.plot(ks, [1e3 * k * DT / 2 for k in ks], color=INK, lw=0.8, ls=":", label="_")
-    km = ks[len(ks) // 2]  # k = 20 pour la campagne complète
+    km = ks[len(ks) // 2]  # k = 20 pour la série complète
     a2.annotate("résolution k·dt/2", (km, 1e3 * km * DT / 2), xytext=(-4, 4),
                 textcoords="offset points", ha="right", va="bottom", fontsize=8)
     a2.set_yscale("log")

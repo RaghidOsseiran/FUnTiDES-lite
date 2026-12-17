@@ -1,4 +1,4 @@
-"""Shared helpers for the measurement campaigns (bench_ppm.py, bench_seismos.py).
+"""Shared helpers for the measurements (bench_ppm.py, bench_seismos.py).
 
 Everything here follows the annex "Méthodologie de mesure":
   - the reference configurations S, M, L are the project's (same as
@@ -24,7 +24,7 @@ import sys
 import time
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 
 # Reference configurations of the project (see bench_slices.py for the choice)
 CONFIGS = {"S": 50, "M": 100, "L": 200}
@@ -117,7 +117,7 @@ def build_info(semproxy):
 
 def check_build(semproxy, allow_debug=False):
     if not semproxy.is_file():
-        sys.exit(f"no proxy binary at {semproxy}: build it first (see scripts/campagnes/README.md) "
+        sys.exit(f"no proxy binary at {semproxy}: build it first (see scripts/bench/README.md) "
                  "or pass --semproxy")
     cache, build_type, cuda, _ = build_info(semproxy)
     if build_type != "Release" and not allow_debug:

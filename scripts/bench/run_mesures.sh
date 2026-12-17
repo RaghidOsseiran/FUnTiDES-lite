@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
-# Campagnes de mesure PPM (TP3 partie 1) et sismogrammes (TP2), à lancer sur la
+# Mesures PPM (TP3 partie 1) et sismogrammes (TP2), à lancer sur la
 # machine de mesure du projet (holtzman), pas sur un portable.
 #
-#   scripts/campagnes/run_campagnes.sh build     compile build/ en Release (CUDA)
-#   scripts/campagnes/run_campagnes.sh test      mini-campagne (~2 min) pour vérifier l'environnement
-#   scripts/campagnes/run_campagnes.sh ppm       campagne PPM complète (S, M, L)
-#   scripts/campagnes/run_campagnes.sh seismos   campagne sismogrammes complète
-#   scripts/campagnes/run_campagnes.sh all       les deux, l'une après l'autre
-#   scripts/campagnes/run_campagnes.sh figures   figures des résultats déjà produits
+#   scripts/bench/run_mesures.sh build     compile build/ en Release (CUDA)
+#   scripts/bench/run_mesures.sh test      mini-série de mesures (~2 min) pour vérifier l'environnement
+#   scripts/bench/run_mesures.sh ppm       mesures PPM complètes (S, M, L)
+#   scripts/bench/run_mesures.sh seismos   mesures sismogrammes complètes
+#   scripts/bench/run_mesures.sh all       les deux, l'une après l'autre
+#   scripts/bench/run_mesures.sh figures   figures des résultats déjà produits
 #
 # Variables (facultatives) :
-#   OUT=...        dossier des résultats (défaut : ~/espaces/travail/campagnes,
-#                  le même système de fichiers NFS que les autres campagnes du groupe)
+#   OUT=...        dossier des résultats (défaut : ~/espaces/travail/mesures,
+#                  le même système de fichiers NFS que les autres mesures du groupe)
 #   PYTHON=...     python avec numpy, pandas, matplotlib (défaut : celui du venv
 #                  ~/espaces/travail/venvs/funtides-visu s'il existe, sinon python3)
 #   BUILD=...      dossier de build (défaut : build/ à la racine du dépôt)
 #   EXTRA=...      options ajoutées aux deux scripts (ex. EXTRA="--configs S M")
 #
-# Les campagnes reprennent là où elles se sont arrêtées (--resume) : relancer la
+# Les mesures reprennent là où elles se sont arrêtées (--resume) : relancer la
 # même commande après une coupure ne refait que les runs manquants.
 set -euo pipefail
 
 MODE=${1:-}
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-OUT=${OUT:-$HOME/espaces/travail/campagnes}
+OUT=${OUT:-$HOME/espaces/travail/mesures}
 BUILD=${BUILD:-$REPO/build}
 BIN=$BUILD/bin/semproxy
 VENV=$HOME/espaces/travail/venvs/funtides-visu
@@ -49,7 +49,7 @@ check_env() {
   echo "charge : $(cat /proc/loadavg)   utilisateurs connectés : $(who | wc -l)"
   if ! "$PYTHON" -c "import numpy, pandas, matplotlib" 2>/dev/null; then
     echo "ERREUR : $PYTHON ne trouve pas numpy, pandas et matplotlib." >&2
-    echo "  $PYTHON -m pip install -r $REPO/scripts/campagnes/requirements.txt" >&2
+    echo "  $PYTHON -m pip install -r $REPO/scripts/bench/requirements.txt" >&2
     exit 1
   fi
   if [[ ! -x $BIN ]]; then
@@ -91,21 +91,21 @@ case "$MODE" in
     check_env
     OUT=$OUT/test
     mkdir -p "$OUT"
-    run test_ppm "$PYTHON" "$REPO/scripts/bench_ppm.py" --semproxy "$BIN" --outdir "$OUT/bench_ppm" \
+    run test_ppm "$PYTHON" "$REPO/scripts/bench/bench_ppm.py" --semproxy "$BIN" --outdir "$OUT/bench_ppm" \
         --sizes 10 20 --reps 2 --timemax 0.2 --interval 20 $EXTRA
-    run test_seismos "$PYTHON" "$REPO/scripts/bench_seismos.py" --semproxy "$BIN" --python "$PYTHON" \
+    run test_seismos "$PYTHON" "$REPO/scripts/bench/bench_seismos.py" --semproxy "$BIN" --python "$PYTHON" \
         --outdir "$OUT/bench_seismos" --sizes 10 20 --reps 2 --timemax 0.2 \
         --sweep 64 --sweep-configs 10 --ins-intervals 1 5 20 $EXTRA
-    run test_figures "$PYTHON" "$REPO/scripts/plot_campagnes.py" --ppm "$OUT/bench_ppm" --seismos "$OUT/bench_seismos"
+    run test_figures "$PYTHON" "$REPO/scripts/bench/figures/plot_mesures.py" --ppm "$OUT/bench_ppm" --seismos "$OUT/bench_seismos"
     echo "== test OK : regarder $OUT/bench_ppm/summary.md et $OUT/bench_seismos/summary.md"
     ;;
   ppm)
     check_env
-    run bench_ppm "$PYTHON" "$REPO/scripts/bench_ppm.py" --semproxy "$BIN" --outdir "$OUT/bench_ppm" --resume $EXTRA
+    run bench_ppm "$PYTHON" "$REPO/scripts/bench/bench_ppm.py" --semproxy "$BIN" --outdir "$OUT/bench_ppm" --resume $EXTRA
     ;;
   seismos)
     check_env
-    run bench_seismos "$PYTHON" "$REPO/scripts/bench_seismos.py" --semproxy "$BIN" --python "$PYTHON" \
+    run bench_seismos "$PYTHON" "$REPO/scripts/bench/bench_seismos.py" --semproxy "$BIN" --python "$PYTHON" \
         --outdir "$OUT/bench_seismos" --resume $EXTRA
     ;;
   all)
@@ -114,7 +114,7 @@ case "$MODE" in
     "$0" figures
     ;;
   figures)
-    "$PYTHON" "$REPO/scripts/plot_campagnes.py" --ppm "$OUT/bench_ppm" --seismos "$OUT/bench_seismos"
+    "$PYTHON" "$REPO/scripts/bench/figures/plot_mesures.py" --ppm "$OUT/bench_ppm" --seismos "$OUT/bench_seismos"
     ;;
   *) usage ;;
 esac

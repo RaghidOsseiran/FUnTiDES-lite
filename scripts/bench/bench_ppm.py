@@ -28,7 +28,7 @@ Outputs, in --outdir:
 
 Example (on the measurement machine, outputs on the same file system as the
 other campaigns of the project):
-  python scripts/bench_ppm.py --outdir ~/espaces/travail/campagnes/bench_ppm
+  python scripts/bench/bench_ppm.py --outdir ~/espaces/travail/mesures/bench_ppm
 """
 
 import argparse
@@ -363,7 +363,7 @@ def main():
     ap.add_argument("--no-post", action="store_true", help="skip the ad-hoc rendering of the slices")
     ap.add_argument("--keep-images", action="store_true",
                     help="keep images and slices of every repetition (default: repetition 1 only)")
-    ap.add_argument("--receivers", type=Path, default=bc.REPO / "receiver_positions.txt",
+    ap.add_argument("--receivers", type=Path, default=bc.REPO / "scripts" / "bench" / "receiver_positions.txt",
                     help="receiver file, as in the other campaigns (default: %(default)s)")
     ap.add_argument("--allow-debug-build", action="store_true")
     args = ap.parse_args()
@@ -387,7 +387,7 @@ def main():
     bc.check_sizes(args)
     if np is None and "slice" in args.cases and not args.no_post:
         sys.exit("numpy is needed for the ad-hoc rendering of the slices: activate the venv "
-                 "(see scripts/campagnes/README.md) or pass --no-post")
+                 "(see scripts/bench/README.md) or pass --no-post")
     args.outdir.mkdir(parents=True, exist_ok=True)
     bc.record_env(args, {"runs": runs, "cases": {c: CASES[c] for c in args.cases},
                          "args": {k: str(v) for k, v in vars(args).items()}})
