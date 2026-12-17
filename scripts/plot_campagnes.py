@@ -260,7 +260,7 @@ def ppm_vs_adhoc(rows, sizes, out):
         loop_s = g(sl, "overhead_median") / sl["outputs"] * 1e3
         rd, rn, wr = (g(sl, f"post_cold_{p}_per_image_median") * 1e3 for p in ("read", "render", "write"))
         tot = stacked(ax, [0, 1], [([loop_i, loop_s], GREY, "", "surcoût dans la boucle (par sortie)"),
-                                   ([0, rd], VERM, "//", "lecture de la slice (à froid)"),
+                                   ([0, rd], VERM, "//", "lecture de la slice depuis le disque"),
                                    ([0, rn], ORANGE, "\\\\", "rendu en Python"),
                                    ([0, wr], BLUE, "", "écriture de l'image")], 0.55)
         for xi, t in enumerate(tot):
@@ -273,7 +273,7 @@ def ppm_vs_adhoc(rows, sizes, out):
         ax.grid(axis="x", visible=False)
     axes[0][0].set_ylabel("temps pour obtenir une image (ms)")
     fig.suptitle("Une image par sortie : in situ, ou slice écrite puis rendue après coup\n"
-                 "(par sortie, sans fsync, lecture à froid)")
+                 "(par sortie, sans fsync, slice relue depuis le disque)")
     legend_below(fig, axes[0][0], 4)
     save(fig, out / "ppm_4_insitu_vs_posttraitement.png")
 
@@ -339,7 +339,7 @@ def seismos_workflow(rows, out):
         xa = [2 * i for i in range(n)]
         xi = [2 * i + 0.8 for i in range(n)]
         parts = [("adhoc_write", VERM, "//", "écriture des fichiers"),
-                 ("adhoc_read_cold", ORANGE, "\\\\", "relecture (à froid)"),
+                 ("adhoc_read_cold", ORANGE, "\\\\", "relecture depuis le disque"),
                  ("adhoc_analysis_cold", BLUE, "", "calcul de l'analyse")]
         ta = stacked(ax, xa, [([g(r, f"{k}_median") * 1e3 for r in sel], c, h, name)
                               for k, c, h, name in parts], 0.7)
