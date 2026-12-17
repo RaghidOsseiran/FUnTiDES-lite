@@ -1,0 +1,1 @@
+/usr/bin/python3 /net/cremi/pcreton/espaces/travail/FUnTiDES-lite/scripts/bench_seismos.py --semproxy /net/cremi/pcreton/espaces/travail/FUnTiDES-lite/build/bin/semproxy --python python3 --outdir /net/cremi/pcreton/espaces/travail/campagnes/bench_seismos --resume

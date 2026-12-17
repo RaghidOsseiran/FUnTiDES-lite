@@ -1,0 +1,104 @@
++==================================+
+| Initializing SEM Application ... |
++==================================+
+
+Allocate host memory for source and pressure values ...
+All source are currently are coded on middle element.
+Sample 0	: sourceTerm = 0.478306
+Sample 100	: sourceTerm = 164.67
+Sample 200	: sourceTerm = -493.48
+Sample 300	: sourceTerm = 164.67
+Sample 400	: sourceTerm = 0.478306
+Sample 500	: sourceTerm = 4.86051e-06
+Sample 600	: sourceTerm = 0
+Sample 700	: sourceTerm = 0
+Sample 800	: sourceTerm = 0
+Sample 900	: sourceTerm = 0
+Sample 1000	: sourceTerm = 0
+Sample 1100	: sourceTerm = 0
+Sample 1200	: sourceTerm = 0
+Sample 1300	: sourceTerm = 0
+Sample 1400	: sourceTerm = 0
+Element number for the source location: 63775
+
+Number of node is 1030301
+Number of element is 125000
+Launching the Method sem, the implementation makutu and the mesh is cartesian
+Model is on elements
+Physics type is acoustic
+Order of approximation will be 2
+Time step is 0.001s
+Simulated time is 1.5s
+Slice layer k = 50, z = 1000 m (requested 1010 m)
+
++================================= 
+| Running SEM Application ...      
++================================= 
+
+TimeStep=0;  pnGlobal @ elementSource location 63775 after computeOneStep = 2.39423e-05
+Elapsed Saving Slice Time : 0.00259803 seconds.
+TimeStep=50;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.0509216
+TimeStep=100;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.584992
+Elapsed Saving Slice Time : 0.00437686 seconds.
+TimeStep=150;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.730377
+TimeStep=200;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.12371
+Elapsed Saving Slice Time : 0.00366362 seconds.
+TimeStep=250;  pnGlobal @ elementSource location 63775 after computeOneStep = -0.366987
+TimeStep=300;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.952554
+Elapsed Saving Slice Time : 0.00281762 seconds.
+TimeStep=350;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.165574
+TimeStep=400;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.00544956
+Elapsed Saving Slice Time : 0.00265905 seconds.
+TimeStep=450;  pnGlobal @ elementSource location 63775 after computeOneStep = 5.34821e-05
+TimeStep=500;  pnGlobal @ elementSource location 63775 after computeOneStep = 5.38848e-06
+Elapsed Saving Slice Time : 0.00326702 seconds.
+TimeStep=550;  pnGlobal @ elementSource location 63775 after computeOneStep = 7.45234e-06
+TimeStep=600;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.92556e-06
+Elapsed Saving Slice Time : 0.00270356 seconds.
+TimeStep=650;  pnGlobal @ elementSource location 63775 after computeOneStep = -5.91678e-07
+TimeStep=700;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.83255e-06
+Elapsed Saving Slice Time : 0.00311712 seconds.
+TimeStep=750;  pnGlobal @ elementSource location 63775 after computeOneStep = 5.00617e-07
+TimeStep=800;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.56042e-06
+Elapsed Saving Slice Time : 0.00261019 seconds.
+TimeStep=850;  pnGlobal @ elementSource location 63775 after computeOneStep = -1.44496e-06
+TimeStep=900;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.98533e-06
+Elapsed Saving Slice Time : 0.00255702 seconds.
+TimeStep=950;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.3885e-06
+TimeStep=1000;  pnGlobal @ elementSource location 63775 after computeOneStep = -1.6506e-06
+Elapsed Saving Slice Time : 0.00260466 seconds.
+TimeStep=1050;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.37493e-06
+TimeStep=1100;  pnGlobal @ elementSource location 63775 after computeOneStep = -1.57444e-06
+Elapsed Saving Slice Time : 0.00272136 seconds.
+TimeStep=1150;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.26655e-06
+TimeStep=1200;  pnGlobal @ elementSource location 63775 after computeOneStep = 1.84069e-07
+Elapsed Saving Slice Time : 0.00269467 seconds.
+TimeStep=1250;  pnGlobal @ elementSource location 63775 after computeOneStep = -5.2664e-07
+TimeStep=1300;  pnGlobal @ elementSource location 63775 after computeOneStep = -1.57853e-05
+Elapsed Saving Slice Time : 0.0029613 seconds.
+TimeStep=1350;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.000456
+TimeStep=1400;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.0131221
+Elapsed Saving Slice Time : 0.00275986 seconds.
+TimeStep=1450;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.0484379
+------------------------------------------------ 
+
+---- Elapsed Kernel Time : 0.322916 seconds.
+---- Elapsed Recording Seismos Time : 0.014104 seconds.
+
+---- Elapsed Piloting time : 0 seconds.
+---- Elapsed Output Time : 0.058671 seconds.
+---- Elapsed In Situ Time : 0 seconds.
+---- Elapsed In Situ Seismos Time : 0 seconds.
+------------------------------------------------ 
+
++================================= 
+| SEM Application Finished.       
++================================= 
+
+Sismo save successfully at : "/autofs/unitytravail/travail/pcreton/campagnes/bench_ppm/runs/50_slice_sync_r2/seismos/seismogram_recording.csv"
+Elapsed Initial Time : 0.137701 seconds.
+Elapsed Compute Time : 0.404998 seconds.
+Elapsed Saving Seismos Time : 0.0233364 seconds.
+Metrics save successfully at : "/autofs/unitytravail/travail/pcreton/campagnes/bench_ppm/runs/50_slice_sync_r2/metrics.json"
+Elapsed TotalExe Time : 0.555796 seconds.
+

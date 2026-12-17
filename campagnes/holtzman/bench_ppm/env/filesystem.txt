@@ -1,0 +1,2 @@
+Sys. de fichiers      Type Taille Utilisé Dispo Uti% Monté sur
+unitytravail:/travail nfs     99G     13G   87G  13% /autofs/unitytravail/travail

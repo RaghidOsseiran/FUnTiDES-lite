@@ -1,0 +1,17 @@
+semproxy: /autofs/unitytravail/travail/pcreton/FUnTiDES-lite/build/bin/semproxy
+sha256: 6aebf156f670bef87bf2a1805d9f1953ced2fd45983adb14b1aaa08565dd7364
+modified: Sun Dec  6 16:08:59 2026
+git: 41d15be on TP2 (uncommitted changes)
+kokkos: 4.7.04
+cmake cache: /autofs/unitytravail/travail/pcreton/FUnTiDES-lite/build/CMakeCache.txt
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CUDA_COMPILER:STRING=/usr/local/cuda-13.4/bin/nvcc
+CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG -march=native -mtune=native
+ENABLE_CUDA:BOOL=ON
+Kokkos_ARCH_ADA89:BOOL=ON
+Kokkos_ENABLE_CUDA:BOOL=ON
+Kokkos_ENABLE_CUDA_UVM:BOOL=ON
+Kokkos_ENABLE_OPENMP:BOOL=ON
+Kokkos_ENABLE_SERIAL:BOOL=ON
+USE_KOKKOS:BOOL=ON
+nvcc: Cuda compilation tools, release 13.4, V13.4.92
