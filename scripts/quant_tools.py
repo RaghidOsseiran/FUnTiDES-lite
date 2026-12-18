@@ -55,8 +55,128 @@ HEADER = struct.Struct("<4sIIIIIIIQQfffffI")  # 72 bytes
 FIELDS = ("magic", "version", "header_bytes", "kind", "bits", "encoding", "step", "levels",
           "n_values", "payload_bytes", "vmin", "vmax", "data_min", "data_max", "scale", "flags")
 KIND_FLOAT, KIND_UINT = 0, 1
-ENCODING_RAW = 0
+ENCODING_RAW, ENCODING_RLE, ENCODING_DELTA_RLE = 0, 1, 3
 FLAG_FIXED_BOUNDS = 1
+
+# ----------------------------------------------------------------------------
+# Lossless stage: run-length codec (same stream as src/utils/include/rle_codec.h)
+# ----------------------------------------------------------------------------
+def rle_min_run(w):
+    """Shortest run that becomes a run token (see rle_codec.h)."""
+    return {1: 4, 2: 3, 4: 2}[w]
+
+
+def varint(v):
+    out = bytearray()
+    while v >= 0x80:
+        out.append((v & 0x7F) | 0x80)
+        v >>= 7
+    out.append(v)
+    return bytes(out)
+
+
+def sym_dtype(w):
+    return {1: "<u1", 2: "<u2", 4: "<u4"}[w]
+
+
+def rle_encode(sym, w, delta=False, cap=None):
+    """Encoder of rle_codec.h on an array of unsigned symbols (w bytes each).
+    Returns (stream, number of run tokens), or (None, 0) if the stream would be
+    longer than `cap` bytes (the proxy then stores the data raw)."""
+    s = np.asarray(sym).astype(np.uint64)
+    n = s.size
+    if delta:
+        s = (s - np.concatenate(([0], s[:-1])).astype(np.uint64)) & np.uint64((1 << (8 * w)) - 1)
+    if n == 0:
+        return b"", 0
+    cut = np.flatnonzero(s[1:] != s[:-1]) + 1
+    starts = np.concatenate(([0], cut))
+    lens = np.diff(np.concatenate((starts, [n])))
+    long_ = np.flatnonzero(lens >= rle_min_run(w))
+    data = s.astype(sym_dtype(w))
+    parts, pos, size = [], 0, 0
+
+    def literal(lo, hi):  # symbols [lo, hi) as one literal token
+        nonlocal size
+        if hi > lo:
+            parts.append(varint((hi - lo) << 1))
+            parts.append(data[lo:hi].tobytes())
+            size += len(parts[-2]) + (hi - lo) * w
+
+    for r in long_:
+        lo, ln = int(starts[r]), int(lens[r])
+        literal(pos, lo)
+        tok = varint((ln << 1) | 1) + data[lo:lo + 1].tobytes()
+        parts.append(tok)
+        size += len(tok)
+        pos = lo + ln
+    literal(pos, n)
+    if cap is not None and size > cap:
+        return None, 0
+    return b"".join(parts), len(long_)
+
+
+def rle_decode(buf, n, w, delta=False):
+    """Inverse of rle_encode: bytes -> n symbols (uint64 array)."""
+    buf = bytes(buf)
+    out, pos, done = np.empty(n, dtype=np.uint64), 0, 0
+    while pos < len(buf):
+        h, shift = 0, 0
+        while True:
+            if pos >= len(buf) or shift > 56:
+                raise ValueError("truncated RLE stream")
+            b = buf[pos]
+            pos += 1
+            h |= (b & 0x7F) << shift
+            shift += 7
+            if not b & 0x80:
+                break
+        ln = h >> 1
+        if ln == 0 or ln > n - done:
+            raise ValueError("RLE stream does not describe the right number of symbols")
+        if h & 1:
+            out[done:done + ln] = int.from_bytes(buf[pos:pos + w], "little")
+            pos += w
+        else:
+            out[done:done + ln] = np.frombuffer(buf, dtype=sym_dtype(w), count=ln, offset=pos)
+            pos += ln * w
+        done += ln
+    if done != n:
+        raise ValueError(f"RLE stream holds {done} symbols, expected {n}")
+    if delta:
+        out = np.cumsum(out, dtype=np.uint64) & np.uint64((1 << (8 * w)) - 1)
+    return out
+
+
+def symbol_bytes(kind, bits):
+    """Bytes of one unpacked symbol (encodings 1 and 3)."""
+    return bits // 8 if kind == KIND_FLOAT else (1 if bits <= 8 else 2)
+
+
+def stored_to_symbols(h, stored):
+    """Stored values (float16/32 or uint levels) -> unsigned integer symbols."""
+    if h["kind"] == KIND_FLOAT:
+        return np.ascontiguousarray(stored).view("<u2" if h["bits"] == 16 else "<u4")
+    return stored
+
+
+def symbols_to_stored(h, sym):
+    if h["kind"] == KIND_FLOAT:
+        return sym.astype("<u2" if h["bits"] == 16 else "<u4").view("<f2" if h["bits"] == 16 else "<f4")
+    return sym.astype(np.uint32)
+
+
+def encode_payload(h, stored, rle=False, delta=False):
+    """(encoding, payload bytes) the proxy writes for these stored values:
+    RLE when it is strictly smaller than the raw payload, raw otherwise."""
+    raw = payload_of(h, stored)
+    if not rle:
+        return ENCODING_RAW, raw.tobytes()
+    w = symbol_bytes(h["kind"], h["bits"])
+    stream, _ = rle_encode(stored_to_symbols(h, stored), w, delta, cap=raw.size - 1)
+    if stream is None:
+        return ENCODING_RAW, raw.tobytes()
+    return (ENCODING_DELTA_RLE if delta else ENCODING_RLE), stream
 
 
 # ----------------------------------------------------------------------------
@@ -113,13 +233,16 @@ def pack_bits(q, bits):
 def read_stored(path):
     """(header, stored values): float32 / float16 array, or uint32 levels."""
     h = read_header(path)
-    if h["encoding"] != ENCODING_RAW:
+    if h["encoding"] not in (ENCODING_RAW, ENCODING_RLE, ENCODING_DELTA_RLE):
         raise ValueError(f"{path}: payload encoding {h['encoding']} is not supported")
     buf = np.fromfile(path, dtype=np.uint8, offset=h["header_bytes"])
     if buf.size != h["payload_bytes"]:
         raise ValueError(f"{path}: {buf.size} payload bytes, header says {h['payload_bytes']} "
                          "(truncated file?)")
     n, bits = h["n_values"], h["bits"]
+    if h["encoding"] != ENCODING_RAW:
+        sym = rle_decode(buf, n, symbol_bytes(h["kind"], bits), h["encoding"] == ENCODING_DELTA_RLE)
+        return h, symbols_to_stored(h, sym)
     if h["kind"] == KIND_FLOAT:
         return h, buf.view("<f4" if bits == 32 else "<f2")[:n]
     return h, unpack_bits(buf, n, bits)
@@ -349,8 +472,12 @@ def cmd_check(args):
         h = read_header(quant[step])
         p = read_raw(raw[step], h["n_values"])
         ref_h, ref = quantize(p, g["kind"], g["bounds"], g.get("amax"), step)
+        enc = g.get("encoding", "raw")  # raw | rle | delta+rle
+        ref_h["encoding"], payload = encode_payload(ref_h, ref, enc != "raw", enc == "delta+rle")
+        ref_h["payload_bytes"] = len(payload)
         got = np.fromfile(quant[step], dtype=np.uint8, offset=h["header_bytes"])
-        exp = payload_of(ref_h, ref)
+        #exp = payload_of(ref_h, ref)
+        exp = np.frombuffer(payload, dtype=np.uint8)
         same_h = all(h[k] == ref_h[k] for k in FIELDS)
         ndiff = -1 if got.size != exp.size else int(np.count_nonzero(got != exp))
         ok = same_h and ndiff == 0
@@ -376,8 +503,10 @@ def cmd_sweep(args):
             # through the bit packing too, as a reader would
             if h["kind"] == KIND_UINT:
                 stored = unpack_bits(pack_bits(stored, h["bits"]), p.size, h["bits"])
-            rows.append(error_row(kind, args.bounds, step, p, h, dequantize(h, stored),
-                                  HEADER.size + h["payload_bytes"]))
+            #rows.append(error_row(kind, args.bounds, step, p, h, dequantize(h, stored),
+#                                  HEADER.size + h["payload_bytes"]))
+            enc, payload = encode_payload(h, stored, args.rle or args.rle_delta, args.rle_delta)
+            rows.append(error_row(kind, args.bounds, step, p, h, dequantize(h, stored), HEADER.size + len(payload)))
     report(rows, args.csv)
 
 
@@ -405,6 +534,8 @@ def main():
     s.add_argument("raw_dir")
     s.add_argument("--kinds", nargs="+", required=True, help="e.g. float16 uint8 uint12 uint16")
     s.add_argument("--bounds", default="snapshot", choices=["snapshot", "symmetric", "fixed"])
+    s.add_argument("--rle", action="store_true", help="size after the lossless RLE stage")
+    s.add_argument("--rle-delta", action="store_true", help="size after delta + RLE")
     s.add_argument("--amax", type=float, help="A of the fixed bounds [-A, A]")
     s.add_argument("--nodes", type=int,
                    help="node count, needed for raw snapshots that also hold x, y, z")
