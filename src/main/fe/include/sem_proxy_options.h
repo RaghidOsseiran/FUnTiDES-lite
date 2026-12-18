@@ -184,11 +184,12 @@ class SemProxyOptions
         throw std::runtime_error("--snapshots-quant requires --mesh cartesian");
       if (snapshotsInterval <= 0)
         throw std::runtime_error("snapshots-interval must be > 0");
-      if (quantRle && !useQuant())
-        throw std::runtime_error("--quant-rle requires --snapshots-quant");
-      if (quantRleDelta && !quantRle)
-        throw std::runtime_error("--quant-rle-delta requires --quant-rle");
     }
+    // outside the useQuant() block: inside it, the first test could never fail
+    if (quantRle && !useQuant())
+      throw std::runtime_error("--quant-rle requires --snapshots-quant");
+    if (quantRleDelta && !quantRle)
+      throw std::runtime_error("--quant-rle-delta requires --quant-rle");
   }
 
   // Bind CLI flags to this instance (no --help here)
