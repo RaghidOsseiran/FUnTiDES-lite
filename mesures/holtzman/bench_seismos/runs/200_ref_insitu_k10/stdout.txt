@@ -1,0 +1,89 @@
++==================================+
+| Initializing SEM Application ... |
++==================================+
+
+Allocate host memory for source and pressure values ...
+All source are currently are coded on middle element.
+Sample 0	: sourceTerm = 0.478306
+Sample 100	: sourceTerm = 164.67
+Sample 200	: sourceTerm = -493.48
+Sample 300	: sourceTerm = 164.67
+Sample 400	: sourceTerm = 0.478306
+Sample 500	: sourceTerm = 4.86051e-06
+Sample 600	: sourceTerm = 0
+Sample 700	: sourceTerm = 0
+Sample 800	: sourceTerm = 0
+Sample 900	: sourceTerm = 0
+Sample 1000	: sourceTerm = 0
+Sample 1100	: sourceTerm = 0
+Sample 1200	: sourceTerm = 0
+Sample 1300	: sourceTerm = 0
+Sample 1400	: sourceTerm = 0
+Element number for the source location: 4060301
+
+Number of node is 64481201
+Number of element is 8000000
+Launching the Method sem, the implementation makutu and the mesh is cartesian
+Model is on elements
+Physics type is acoustic
+Order of approximation will be 2
+Time step is 0.001s
+Simulated time is 1.5s
+
++================================= 
+| Running SEM Application ...      
++================================= 
+
+TimeStep=0;  pnGlobal @ elementSource location 4060301 after computeOneStep = 0.0290571
+TimeStep=50;  pnGlobal @ elementSource location 4060301 after computeOneStep = 1.69827
+TimeStep=100;  pnGlobal @ elementSource location 4060301 after computeOneStep = 14.2845
+TimeStep=150;  pnGlobal @ elementSource location 4060301 after computeOneStep = 4.97851
+TimeStep=200;  pnGlobal @ elementSource location 4060301 after computeOneStep = -42.432
+TimeStep=250;  pnGlobal @ elementSource location 4060301 after computeOneStep = 5.74292
+TimeStep=300;  pnGlobal @ elementSource location 4060301 after computeOneStep = 14.021
+TimeStep=350;  pnGlobal @ elementSource location 4060301 after computeOneStep = 1.62332
+TimeStep=400;  pnGlobal @ elementSource location 4060301 after computeOneStep = 0.039589
+TimeStep=450;  pnGlobal @ elementSource location 4060301 after computeOneStep = 0.000237732
+TimeStep=500;  pnGlobal @ elementSource location 4060301 after computeOneStep = 5.36225e-06
+TimeStep=550;  pnGlobal @ elementSource location 4060301 after computeOneStep = -9.10238e-06
+TimeStep=600;  pnGlobal @ elementSource location 4060301 after computeOneStep = 2.86319e-05
+TimeStep=650;  pnGlobal @ elementSource location 4060301 after computeOneStep = -5.0233e-06
+TimeStep=700;  pnGlobal @ elementSource location 4060301 after computeOneStep = -3.99776e-06
+TimeStep=750;  pnGlobal @ elementSource location 4060301 after computeOneStep = -2.18791e-06
+TimeStep=800;  pnGlobal @ elementSource location 4060301 after computeOneStep = 4.71523e-07
+TimeStep=850;  pnGlobal @ elementSource location 4060301 after computeOneStep = -1.21701e-06
+TimeStep=900;  pnGlobal @ elementSource location 4060301 after computeOneStep = -6.47221e-06
+TimeStep=950;  pnGlobal @ elementSource location 4060301 after computeOneStep = 9.09921e-06
+TimeStep=1000;  pnGlobal @ elementSource location 4060301 after computeOneStep = -6.51617e-06
+TimeStep=1050;  pnGlobal @ elementSource location 4060301 after computeOneStep = 2.44352e-06
+TimeStep=1100;  pnGlobal @ elementSource location 4060301 after computeOneStep = 2.82905e-06
+TimeStep=1150;  pnGlobal @ elementSource location 4060301 after computeOneStep = -3.71181e-06
+TimeStep=1200;  pnGlobal @ elementSource location 4060301 after computeOneStep = -5.02452e-06
+TimeStep=1250;  pnGlobal @ elementSource location 4060301 after computeOneStep = -5.18675e-06
+TimeStep=1300;  pnGlobal @ elementSource location 4060301 after computeOneStep = 2.61437e-06
+TimeStep=1350;  pnGlobal @ elementSource location 4060301 after computeOneStep = 0.000741866
+TimeStep=1400;  pnGlobal @ elementSource location 4060301 after computeOneStep = 0.0137707
+TimeStep=1450;  pnGlobal @ elementSource location 4060301 after computeOneStep = 0.0463237
+------------------------------------------------ 
+
+---- Elapsed Kernel Time : 22.394 seconds.
+---- Elapsed Recording Seismos Time : 0.074578 seconds.
+
+---- Elapsed Piloting time : 0 seconds.
+---- Elapsed Output Time : 0.075932 seconds.
+---- Elapsed In Situ Time : 0 seconds.
+---- Elapsed In Situ Seismos Time : 4.4e-05 seconds.
+------------------------------------------------ 
+
++================================= 
+| SEM Application Finished.       
++================================= 
+
+Sismo save successfully at : "/autofs/unitytravail/travail/pcreton/campagnes/bench_seismos/runs/200_ref_insitu_k10/seismos/seismogram_recording.csv"
+In-situ seismos results save successfully at : "/autofs/unitytravail/travail/pcreton/campagnes/bench_seismos/runs/200_ref_insitu_k10/seismos/insitu_results.json"
+Elapsed Initial Time : 0.624104 seconds.
+Elapsed Compute Time : 22.4924 seconds.
+Elapsed Saving Seismos Time : 0.0178481 seconds.
+Metrics save successfully at : "/autofs/unitytravail/travail/pcreton/campagnes/bench_seismos/runs/200_ref_insitu_k10/metrics.json"
+Elapsed TotalExe Time : 23.1609 seconds.
+

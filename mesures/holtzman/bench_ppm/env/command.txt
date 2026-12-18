@@ -1,0 +1,1 @@
+/usr/bin/python3 /net/cremi/pcreton/espaces/travail/FUnTiDES-lite/scripts/bench_ppm.py --semproxy /net/cremi/pcreton/espaces/travail/FUnTiDES-lite/build/bin/semproxy --outdir /net/cremi/pcreton/espaces/travail/campagnes/bench_ppm --resume
