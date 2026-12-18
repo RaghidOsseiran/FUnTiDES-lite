@@ -1,0 +1,9 @@
+CPU Page Faults,CPU Instruction Address,Source File,Source Line
+11055,SEMproxy::quantBounds(),,
+5134,SEMproxy::run(),,
+738,"SEMsolverAcoustic<2, Qk_Hexahedron_Lagrange_GaussLobatto<LagrangeBasis2>, model::ModelStruct<float, int, 2>, false>::initSpongeValues()",,
+60,"SEMsolverAcoustic<2, Qk_Hexahedron_Lagrange_GaussLobatto<LagrangeBasis2>, model::ModelStruct<float, int, 2>, false>::outputSolutionValues(int const&, int&, int&, Kokkos::View<float**, Kokkos::LayoutLeft, Kokkos::CudaUVMSpace> const&, char const*)",,
+11,"Kokkos::Impl::fill_host_accessible_header_info(Kokkos::Impl::SharedAllocationRecord<void, void>*, Kokkos::Impl::SharedAllocationHeader&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)",,
+3,SEMproxy::init_source(),,
+1,"void SourceAndReceiverUtils::ComputeRHSWeights<2>(float const (&) [8][3], std::array<float, 3ul>, Kokkos::View<float**, Kokkos::LayoutLeft, Kokkos::CudaUVMSpace>&, int)",,
+1,SEMproxy::saveSeismograms(),,
