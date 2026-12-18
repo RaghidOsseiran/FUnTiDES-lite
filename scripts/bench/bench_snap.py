@@ -13,12 +13,12 @@ disk, and writes:
     <OUTPUT_DIR>/summary.md      the same, as a readable table
     <OUTPUT_DIR>/env/            machine, build, command (from bench_common)
 
-Usage (from scripts/campagnes/, next to bench_common.py):
-    python bench_snapshots.py --dry-run          # show the plan and the commands
-    python bench_snapshots.py                    # S, M, L, 5 repetitions
-    python bench_snapshots.py --configs S M --reps 7
-    python bench_snapshots.py --methods bin_headers csv_headers
-    python bench_snapshots.py --resume           # continue an interrupted campaign
+Usage (from the repository root):
+    python scripts/bench/bench_snap.py --dry-run          # show the plan and the commands
+    python scripts/bench/bench_snap.py                    # S, M, L, 5 repetitions
+    python scripts/bench/bench_snap.py --configs S M --reps 7
+    python scripts/bench/bench_snap.py --methods bin_headers csv_headers
+    python scripts/bench/bench_snap.py --resume           # continue an interrupted campaign
 """
 
 import argparse
