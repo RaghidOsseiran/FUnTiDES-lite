@@ -56,8 +56,11 @@ acceptent aussi `--dry-run`, qui affiche ce qui serait lancé sans rien lancer.
    ```
 2. Compiler :
    ```bash
+   export PATH=/usr/local/cuda/bin:$PATH   # nvcc n'est pas dans le PATH par défaut sur holtzman
    scripts/bench/run_mesures.sh build
    ```
+   Sans `nvcc` dans le PATH, la configuration de Kokkos échoue
+   (« Invalid compiler for CUDA »).
    Le dépôt fixe Kokkos 4.7.04 (holtzman a CUDA 13). Dans un ancien clone
    resté en 4.1.00, le script dit que Kokkos est trop vieux : lancer la
    commande qu'il affiche, puis recompiler.
