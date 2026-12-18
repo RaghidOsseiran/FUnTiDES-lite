@@ -1,0 +1,239 @@
++==================================+
+| Initializing SEM Application ... |
++==================================+
+
+Allocate host memory for source and pressure values ...
+All source are currently are coded on middle element.
+Sample 0	: sourceTerm = 0.478306
+Sample 100	: sourceTerm = 164.67
+Sample 200	: sourceTerm = -493.48
+Sample 300	: sourceTerm = 164.67
+Sample 400	: sourceTerm = 0.478306
+Sample 500	: sourceTerm = 4.86051e-06
+Sample 600	: sourceTerm = 0
+Sample 700	: sourceTerm = 0
+Sample 800	: sourceTerm = 0
+Sample 900	: sourceTerm = 0
+Sample 1000	: sourceTerm = 0
+Sample 1100	: sourceTerm = 0
+Sample 1200	: sourceTerm = 0
+Sample 1300	: sourceTerm = 0
+Sample 1400	: sourceTerm = 0
+Element number for the source location: 505050
+
+Number of node is 8120601
+Number of element is 1000000
+Launching the Method sem, the implementation makutu and the mesh is cartesian
+Model is on elements
+Physics type is acoustic
+Order of approximation will be 2
+Time step is 0.001s
+Simulated time is 1.5s
+Slice layer k = 101, z = 1010 m (requested 1010 m)
+
++================================= 
+| Running SEM Application ...      
++================================= 
+
+TimeStep=0;  pnGlobal @ elementSource location 505050 after computeOneStep = 0
+Elapsed Saving Slice Time : 0.00407629 seconds.
+Elapsed Saving Slice Time : 0.00507436 seconds.
+Elapsed Saving Slice Time : 0.00451779 seconds.
+Elapsed Saving Slice Time : 0.0045747 seconds.
+Elapsed Saving Slice Time : 0.00432097 seconds.
+TimeStep=50;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0445568
+Elapsed Saving Slice Time : 0.00418621 seconds.
+Elapsed Saving Slice Time : 0.00587854 seconds.
+Elapsed Saving Slice Time : 0.00738775 seconds.
+Elapsed Saving Slice Time : 0.00623642 seconds.
+Elapsed Saving Slice Time : 0.00439069 seconds.
+TimeStep=100;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.545775
+Elapsed Saving Slice Time : 0.00560224 seconds.
+Elapsed Saving Slice Time : 0.0107762 seconds.
+Elapsed Saving Slice Time : 0.004837 seconds.
+Elapsed Saving Slice Time : 0.00950644 seconds.
+Elapsed Saving Slice Time : 0.00542143 seconds.
+TimeStep=150;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.737819
+Elapsed Saving Slice Time : 0.00847369 seconds.
+Elapsed Saving Slice Time : 0.00844935 seconds.
+Elapsed Saving Slice Time : 0.00461358 seconds.
+Elapsed Saving Slice Time : 0.00564601 seconds.
+Elapsed Saving Slice Time : 0.00946061 seconds.
+TimeStep=200;  pnGlobal @ elementSource location 505050 after computeOneStep = -2.04422
+Elapsed Saving Slice Time : 0.00637962 seconds.
+Elapsed Saving Slice Time : 0.00563367 seconds.
+Elapsed Saving Slice Time : 0.00896026 seconds.
+Elapsed Saving Slice Time : 0.00693053 seconds.
+Elapsed Saving Slice Time : 0.00598634 seconds.
+TimeStep=250;  pnGlobal @ elementSource location 505050 after computeOneStep = -0.364575
+Elapsed Saving Slice Time : 0.00712148 seconds.
+Elapsed Saving Slice Time : 0.00622226 seconds.
+Elapsed Saving Slice Time : 0.0106357 seconds.
+Elapsed Saving Slice Time : 0.00594883 seconds.
+Elapsed Saving Slice Time : 0.00802455 seconds.
+TimeStep=300;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.915394
+Elapsed Saving Slice Time : 0.00777331 seconds.
+Elapsed Saving Slice Time : 0.00556576 seconds.
+Elapsed Saving Slice Time : 0.00562131 seconds.
+Elapsed Saving Slice Time : 0.00854926 seconds.
+Elapsed Saving Slice Time : 0.00663242 seconds.
+TimeStep=350;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.159308
+Elapsed Saving Slice Time : 0.00738349 seconds.
+Elapsed Saving Slice Time : 0.0104847 seconds.
+Elapsed Saving Slice Time : 0.00808202 seconds.
+Elapsed Saving Slice Time : 0.00631458 seconds.
+Elapsed Saving Slice Time : 0.00648778 seconds.
+TimeStep=400;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.00537653
+Elapsed Saving Slice Time : 0.0116331 seconds.
+Elapsed Saving Slice Time : 0.0152401 seconds.
+Elapsed Saving Slice Time : 0.0188846 seconds.
+Elapsed Saving Slice Time : 0.00581305 seconds.
+Elapsed Saving Slice Time : 0.00736281 seconds.
+TimeStep=450;  pnGlobal @ elementSource location 505050 after computeOneStep = 4.31091e-05
+Elapsed Saving Slice Time : 0.00675908 seconds.
+Elapsed Saving Slice Time : 0.0188332 seconds.
+Elapsed Saving Slice Time : 0.00666751 seconds.
+Elapsed Saving Slice Time : 0.0121302 seconds.
+Elapsed Saving Slice Time : 0.00879305 seconds.
+TimeStep=500;  pnGlobal @ elementSource location 505050 after computeOneStep = -6.41434e-06
+Elapsed Saving Slice Time : 0.0105086 seconds.
+Elapsed Saving Slice Time : 0.00667331 seconds.
+Elapsed Saving Slice Time : 0.00741092 seconds.
+Elapsed Saving Slice Time : 0.00824665 seconds.
+Elapsed Saving Slice Time : 0.00790264 seconds.
+TimeStep=550;  pnGlobal @ elementSource location 505050 after computeOneStep = -8.30477e-06
+Elapsed Saving Slice Time : 0.00740863 seconds.
+Elapsed Saving Slice Time : 0.00725608 seconds.
+Elapsed Saving Slice Time : 0.00721257 seconds.
+Elapsed Saving Slice Time : 0.00637461 seconds.
+Elapsed Saving Slice Time : 0.00643314 seconds.
+TimeStep=600;  pnGlobal @ elementSource location 505050 after computeOneStep = -6.2814e-06
+Elapsed Saving Slice Time : 0.00747397 seconds.
+Elapsed Saving Slice Time : 0.00606717 seconds.
+Elapsed Saving Slice Time : 0.0063742 seconds.
+Elapsed Saving Slice Time : 0.00631525 seconds.
+Elapsed Saving Slice Time : 0.00914837 seconds.
+TimeStep=650;  pnGlobal @ elementSource location 505050 after computeOneStep = -1.70669e-06
+Elapsed Saving Slice Time : 0.00553187 seconds.
+Elapsed Saving Slice Time : 0.00676272 seconds.
+Elapsed Saving Slice Time : 0.00701608 seconds.
+Elapsed Saving Slice Time : 0.0102586 seconds.
+Elapsed Saving Slice Time : 0.00645379 seconds.
+TimeStep=700;  pnGlobal @ elementSource location 505050 after computeOneStep = 5.36819e-07
+Elapsed Saving Slice Time : 0.00688045 seconds.
+Elapsed Saving Slice Time : 0.00656863 seconds.
+Elapsed Saving Slice Time : 0.00568611 seconds.
+Elapsed Saving Slice Time : 0.0067002 seconds.
+Elapsed Saving Slice Time : 0.00629769 seconds.
+TimeStep=750;  pnGlobal @ elementSource location 505050 after computeOneStep = 7.9436e-08
+Elapsed Saving Slice Time : 0.0072989 seconds.
+Elapsed Saving Slice Time : 0.00779828 seconds.
+Elapsed Saving Slice Time : 0.00649 seconds.
+Elapsed Saving Slice Time : 0.00672316 seconds.
+Elapsed Saving Slice Time : 0.00630925 seconds.
+TimeStep=800;  pnGlobal @ elementSource location 505050 after computeOneStep = -7.91882e-07
+Elapsed Saving Slice Time : 0.00583221 seconds.
+Elapsed Saving Slice Time : 0.007447 seconds.
+Elapsed Saving Slice Time : 0.00563054 seconds.
+Elapsed Saving Slice Time : 0.00761995 seconds.
+Elapsed Saving Slice Time : 0.00572298 seconds.
+TimeStep=850;  pnGlobal @ elementSource location 505050 after computeOneStep = -2.42047e-07
+Elapsed Saving Slice Time : 0.00688632 seconds.
+Elapsed Saving Slice Time : 0.00776128 seconds.
+Elapsed Saving Slice Time : 0.00698268 seconds.
+Elapsed Saving Slice Time : 0.00647424 seconds.
+Elapsed Saving Slice Time : 0.00844436 seconds.
+TimeStep=900;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.78719e-06
+Elapsed Saving Slice Time : 0.00554212 seconds.
+Elapsed Saving Slice Time : 0.00684363 seconds.
+Elapsed Saving Slice Time : 0.00755339 seconds.
+Elapsed Saving Slice Time : 0.00559101 seconds.
+Elapsed Saving Slice Time : 0.00636922 seconds.
+TimeStep=950;  pnGlobal @ elementSource location 505050 after computeOneStep = 3.22483e-06
+Elapsed Saving Slice Time : 0.00575671 seconds.
+Elapsed Saving Slice Time : 0.00584507 seconds.
+Elapsed Saving Slice Time : 0.0105337 seconds.
+Elapsed Saving Slice Time : 0.00955318 seconds.
+Elapsed Saving Slice Time : 0.00678791 seconds.
+TimeStep=1000;  pnGlobal @ elementSource location 505050 after computeOneStep = 2.94771e-06
+Elapsed Saving Slice Time : 0.00675271 seconds.
+Elapsed Saving Slice Time : 0.00597831 seconds.
+Elapsed Saving Slice Time : 0.0195573 seconds.
+Elapsed Saving Slice Time : 0.0172418 seconds.
+Elapsed Saving Slice Time : 0.00861412 seconds.
+TimeStep=1050;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.41866e-06
+Elapsed Saving Slice Time : 0.00607212 seconds.
+Elapsed Saving Slice Time : 0.0148819 seconds.
+Elapsed Saving Slice Time : 0.0143133 seconds.
+Elapsed Saving Slice Time : 0.00602059 seconds.
+Elapsed Saving Slice Time : 0.00500245 seconds.
+TimeStep=1100;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.86603e-07
+Elapsed Saving Slice Time : 0.0065306 seconds.
+Elapsed Saving Slice Time : 0.00695663 seconds.
+Elapsed Saving Slice Time : 0.00467424 seconds.
+Elapsed Saving Slice Time : 0.00549349 seconds.
+Elapsed Saving Slice Time : 0.00471971 seconds.
+TimeStep=1150;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.39784e-07
+Elapsed Saving Slice Time : 0.00513511 seconds.
+Elapsed Saving Slice Time : 0.00502871 seconds.
+Elapsed Saving Slice Time : 0.00517043 seconds.
+Elapsed Saving Slice Time : 0.00470073 seconds.
+Elapsed Saving Slice Time : 0.00463128 seconds.
+TimeStep=1200;  pnGlobal @ elementSource location 505050 after computeOneStep = 4.22281e-07
+Elapsed Saving Slice Time : 0.00515873 seconds.
+Elapsed Saving Slice Time : 0.00431951 seconds.
+Elapsed Saving Slice Time : 0.00493171 seconds.
+Elapsed Saving Slice Time : 0.00477864 seconds.
+Elapsed Saving Slice Time : 0.00439184 seconds.
+TimeStep=1250;  pnGlobal @ elementSource location 505050 after computeOneStep = 1.31354e-07
+Elapsed Saving Slice Time : 0.00427896 seconds.
+Elapsed Saving Slice Time : 0.00442372 seconds.
+Elapsed Saving Slice Time : 0.0046983 seconds.
+Elapsed Saving Slice Time : 0.00444475 seconds.
+Elapsed Saving Slice Time : 0.0048694 seconds.
+TimeStep=1300;  pnGlobal @ elementSource location 505050 after computeOneStep = -3.55775e-06
+Elapsed Saving Slice Time : 0.00512065 seconds.
+Elapsed Saving Slice Time : 0.00542498 seconds.
+Elapsed Saving Slice Time : 0.0048718 seconds.
+Elapsed Saving Slice Time : 0.00439195 seconds.
+Elapsed Saving Slice Time : 0.00443588 seconds.
+TimeStep=1350;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.000543045
+Elapsed Saving Slice Time : 0.00450421 seconds.
+Elapsed Saving Slice Time : 0.00444793 seconds.
+Elapsed Saving Slice Time : 0.00420547 seconds.
+Elapsed Saving Slice Time : 0.00459016 seconds.
+Elapsed Saving Slice Time : 0.00447001 seconds.
+TimeStep=1400;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0124415
+Elapsed Saving Slice Time : 0.0048066 seconds.
+Elapsed Saving Slice Time : 0.00513437 seconds.
+Elapsed Saving Slice Time : 0.00441048 seconds.
+Elapsed Saving Slice Time : 0.00629998 seconds.
+Elapsed Saving Slice Time : 0.00727907 seconds.
+TimeStep=1450;  pnGlobal @ elementSource location 505050 after computeOneStep = 0.0504582
+Elapsed Saving Slice Time : 0.00561014 seconds.
+Elapsed Saving Slice Time : 0.00474984 seconds.
+Elapsed Saving Slice Time : 0.00537045 seconds.
+Elapsed Saving Slice Time : 0.00482846 seconds.
+Elapsed Saving Slice Time : 0.00466962 seconds.
+------------------------------------------------ 
+
+---- Elapsed Kernel Time : 2.87231 seconds.
+---- Elapsed Recording Seismos Time : 0.101307 seconds.
+
+---- Elapsed Piloting time : 0 seconds.
+---- Elapsed Output Time : 1.14 seconds.
+---- Elapsed In Situ Time : 0 seconds.
+---- Elapsed In Situ Seismos Time : 0 seconds.
+------------------------------------------------ 
+
++================================= 
+| SEM Application Finished.       
++================================= 
+
+Sismo save successfully at : "/autofs/unitytravail/travail/raosseiran/mesures/bench_slices_interval10/runs/100_slice_r1/seismos/seismogram_recording.csv"
+Elapsed Initial Time : 0.200013 seconds.
+Elapsed Compute Time : 4.03553 seconds.
+Elapsed Saving Seismos Time : 0.0231221 seconds.
+Metrics save successfully at : "/autofs/unitytravail/travail/raosseiran/mesures/bench_slices_interval10/runs/100_slice_r1/metrics.json"
+Elapsed TotalExe Time : 4.25264 seconds.
+
