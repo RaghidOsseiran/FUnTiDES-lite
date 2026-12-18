@@ -113,7 +113,8 @@ def run_case(args, size, case, rep, fs):
            "rep": rep, "fs": fs}
 
     t0 = time.time()
-    m, status, reused = bc.run_proxy(cmd, rundir, args.resume)
+    m, status, reused = bc.run_proxy(cmd, rundir, args.resume,
+                                     subdirs=(SNAPSHOTS_SUBFOLDER,) if case[1] else ())
     row["status"] = status
     row["reused"] = int(reused)
     if m is None:
