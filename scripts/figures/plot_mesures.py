@@ -9,7 +9,7 @@ pour distinguer les variantes, légende encadrée, titre court centré ; les
 explications vont dans la légende LaTeX. Valeurs = médianes des répétitions ;
 barres d'erreur, quand il y en a = [min, max].
 
-  python scripts/bench/figures/plot_mesures.py --ppm mesures/holtzman/bench_ppm --seismos mesures/holtzman/bench_seismos
+  python scripts/figures/plot_mesures.py --ppm mesures/holtzman/bench_ppm --seismos mesures/holtzman/bench_seismos
 """
 
 import argparse

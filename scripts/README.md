@@ -1,29 +1,46 @@
-# Scripts de mesure
+# Scripts de mesure, d'analyse et de figures
 
 Toutes les mesures se lancent **sur holtzman**, pour que les résultats restent
 comparables entre eux. Les résultats sont rangés dans `mesures/holtzman/`.
 
 ## Les scripts
 
-| Script | Ce qu'il mesure |
+Tous les scripts sont sous `scripts/` :
+
+```
+scripts/
+  bench/       lancer les mesures (bench_*.py, run_mesures.sh, quant_cremi/)
+  analyse/     exploiter les résultats hors ligne (tableaux, erreurs)
+  figures/     produire les figures
+  quant_tools.py, visualise_snapshots.py, requirements*.txt
+```
+
+| Script | Ce qu'il fait |
 |---|---|
-| `bench_slices.py` | coût des sorties : aucune, snapshots complets, slices |
-| `bench_quant.py` | coût des snapshots compressés (float16, uint8, …), sur GPU ou sur l'hôte |
-| `bench_ppm.py` | coût des images PPM produites pendant la simulation |
-| `bench_seismos.py` | sismogrammes : analyse après coup (fichiers CSV) ou pendant la simulation |
-| `run_mesures.sh` | lance `bench_ppm.py` et `bench_seismos.py` de bout en bout |
+| `bench/bench_slices.py` | coût des sorties : aucune, snapshots complets, slices |
+| `bench/bench_quant.py` | coût des snapshots compressés (float16, uint8, …), sur GPU ou sur l'hôte |
+| `bench/bench_ppm.py` | coût des images PPM produites pendant la simulation |
+| `bench/bench_seismos.py` | sismogrammes : analyse après coup (fichiers CSV) ou pendant la simulation |
+| `bench/run_mesures.sh` | compile, puis lance `bench_ppm.py` et `bench_seismos.py` de bout en bout |
+| `bench/receiver_positions.txt` | positions des récepteurs utilisées par toutes les campagnes |
 | `analyse/quant_impact.py` | erreur due à la compression, hors ligne |
 | `analyse/impact_tables.py` | tableaux récapitulatifs de `quant_impact.py` |
-| `analyse/timing_table.py` | tableau des temps de `quant_cremi/test_timing.sh` |
+| `analyse/timing_table.py` | tableau des temps de `bench/quant_cremi/test_timing.sh` |
 | `figures/plot_mesures.py` | figures des mesures PPM et sismogrammes |
 | `figures/figure_normalisations.py` | planche d'exemples d'images PPM |
+| `visualise_snapshots.py` | visualiseur des snapshots et slices (aussi chronométré par `bench_slices.py`) |
+| `quant_tools.py` | lecture et encodeur de référence des snapshots compressés |
 
-`bench_common.py`, `quant_tools.py` et `analyse/seismos_adhoc.py` sont utilisés
-par les autres scripts : on ne les lance pas directement.
+`bench/bench_common.py`, `quant_tools.py` et `analyse/seismos_adhoc.py` sont
+utilisés par les autres scripts : on ne les lance pas directement.
 
-`quant_cremi/` contient les scripts shell de la compression tels qu'ils ont
-tourné. Leurs chemins pointent vers un dossier personnel sur le CREMI : il faut
-les adapter avant de les relancer.
+`bench/quant_cremi/` contient les scripts shell de la compression tels qu'ils
+ont tourné. Leurs chemins pointent vers un dossier personnel sur le CREMI : il
+faut les adapter avant de les relancer.
+
+Les scripts de figures des slices et de la quantification cités par le rapport
+(`make_all.py`, `fig_slices.py`, `fig_quant.py`, `common.py`) ne sont dans
+aucune branche du dépôt et n'ont pas été retrouvés sur holtzman.
 
 Tous les scripts Python ont une aide (`--help`). Les scripts `bench_*.py`
 acceptent aussi `--dry-run`, qui affiche ce qui serait lancé sans rien lancer.
@@ -45,7 +62,7 @@ acceptent aussi `--dry-run`, qui affiche ce qui serait lancé sans rien lancer.
    affiche, puis recompiler.
 3. Installer les paquets Python dans le venv du groupe :
    ```bash
-   ~/espaces/travail/venvs/funtides-visu/bin/python -m pip install -r scripts/bench/requirements.txt
+   ~/espaces/travail/venvs/funtides-visu/bin/python -m pip install -r scripts/requirements.txt
    ```
 
 ## Mesures PPM et sismogrammes
@@ -99,7 +116,7 @@ rsync -av --exclude 'ppm/' --exclude 'slices/' --exclude 'adhoc_ppm/' \
 Puis refaire les figures en local :
 
 ```bash
-python scripts/bench/figures/plot_mesures.py --ppm mesures/holtzman/bench_ppm --seismos mesures/holtzman/bench_seismos
+python scripts/figures/plot_mesures.py --ppm mesures/holtzman/bench_ppm --seismos mesures/holtzman/bench_seismos
 ```
 
 Les figures sont écrites dans le dossier `figures/` de chaque série de mesures.

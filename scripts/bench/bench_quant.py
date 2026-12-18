@@ -48,7 +48,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))  # quant_tools.py, in scripts/
 from quant_tools import parse_kind, read_qsnap  # noqa: E402
 
 METRIC_KEYS = ["time_loop_s", "compute_s", "compute_steps", "compute_after_output_s",

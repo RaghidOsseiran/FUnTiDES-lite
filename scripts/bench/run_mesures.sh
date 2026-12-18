@@ -49,7 +49,7 @@ check_env() {
   echo "charge : $(cat /proc/loadavg)   utilisateurs connectés : $(who | wc -l)"
   if ! "$PYTHON" -c "import numpy, pandas, matplotlib" 2>/dev/null; then
     echo "ERREUR : $PYTHON ne trouve pas numpy, pandas et matplotlib." >&2
-    echo "  $PYTHON -m pip install -r $REPO/scripts/bench/requirements.txt" >&2
+    echo "  $PYTHON -m pip install -r $REPO/scripts/requirements.txt" >&2
     exit 1
   fi
   if [[ ! -x $BIN ]]; then
@@ -96,7 +96,7 @@ case "$MODE" in
     run test_seismos "$PYTHON" "$REPO/scripts/bench/bench_seismos.py" --semproxy "$BIN" --python "$PYTHON" \
         --outdir "$OUT/bench_seismos" --sizes 10 20 --reps 2 --timemax 0.2 \
         --sweep 64 --sweep-configs 10 --ins-intervals 1 5 20 $EXTRA
-    run test_figures "$PYTHON" "$REPO/scripts/bench/figures/plot_mesures.py" --ppm "$OUT/bench_ppm" --seismos "$OUT/bench_seismos"
+    run test_figures "$PYTHON" "$REPO/scripts/figures/plot_mesures.py" --ppm "$OUT/bench_ppm" --seismos "$OUT/bench_seismos"
     echo "== test OK : regarder $OUT/bench_ppm/summary.md et $OUT/bench_seismos/summary.md"
     ;;
   ppm)
@@ -114,7 +114,7 @@ case "$MODE" in
     "$0" figures
     ;;
   figures)
-    "$PYTHON" "$REPO/scripts/bench/figures/plot_mesures.py" --ppm "$OUT/bench_ppm" --seismos "$OUT/bench_seismos"
+    "$PYTHON" "$REPO/scripts/figures/plot_mesures.py" --ppm "$OUT/bench_ppm" --seismos "$OUT/bench_seismos"
     ;;
   *) usage ;;
 esac

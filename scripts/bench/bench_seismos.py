@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Seismograms: ad-hoc vs in-situ analysis (TP2), on the reference S, M, L.
 
-The analyses are those of scripts/bench/analyse/seismos_adhoc.py (min, max, mean, variance,
+The analyses are those of scripts/analyse/seismos_adhoc.py (min, max, mean, variance,
 |p| peak and its time, per receiver), computed
   adhoc    after the run, by seismos_adhoc.py on the seismogram CSV the proxy
            wrote (read timed cold, i.e. dropped from the page cache, and warm)
@@ -141,7 +141,7 @@ def command(run, rundir, args, sets):
 
 
 # ----------------------------------------------------------------------------
-# ad-hoc post-processing: scripts/bench/analyse/seismos_adhoc.py
+# ad-hoc post-processing: scripts/analyse/seismos_adhoc.py
 # ----------------------------------------------------------------------------
 def adhoc(rundir, args, cold, fmt):
     seis = rundir / "seismos"
@@ -350,7 +350,7 @@ def write_summary(summary, rows, args):
                          "TOTAL ad-hoc (cold) | in-situ", "ad-hoc / in-situ",
                          "loop: in-situ - ad-hoc run", "recording (common)"], rows_md), ""]
 
-    out += ["Analysis cost per analysis, data already in memory: ad-hoc = scripts/bench/analyse/seismos_adhoc.py "
+    out += ["Analysis cost per analysis, data already in memory: ad-hoc = scripts/analyse/seismos_adhoc.py "
             "(pandas, median of the warm passes), in-situ = C++ in the time loop. 'stats' = min, max, "
             "mean, variance (in-situ: one Welford pass per sample; pandas: one pass per statistic), "
             "'peaks' = max |p| and its time. Per value = time / (samples x receivers). The in-situ "
@@ -464,7 +464,7 @@ def main():
     ap.add_argument("--sync", default="both", choices=["off", "on", "both"])
     ap.add_argument("--post-passes", type=int, default=3, help="warm passes of the ad-hoc script")
     ap.add_argument("--python", default=sys.executable, help="python with numpy and pandas")
-    ap.add_argument("--adhoc-script", type=Path, default=bc.REPO / "scripts" / "bench" / "analyse" / "seismos_adhoc.py")
+    ap.add_argument("--adhoc-script", type=Path, default=bc.REPO / "scripts" / "analyse" / "seismos_adhoc.py")
     ap.add_argument("--allow-debug-build", action="store_true")
     args = ap.parse_args()
     bc.finish_common_args(args)
@@ -485,7 +485,7 @@ def main():
     probe = subprocess.run([args.python, "-c", "import numpy, pandas"], capture_output=True, text=True)
     if probe.returncode != 0:
         sys.exit(f"{args.python} cannot import numpy and pandas (needed by seismos_adhoc.py): "
-                 "activate the venv (see scripts/bench/README.md) or pass --python")
+                 "activate the venv (see scripts/README.md) or pass --python")
     bc.record_env(args, {"runs": runs, "receiver_sets": {k: str(v) for k, v in sets.items()},
                          "args": {k: str(v) for k, v in vars(args).items()}})
     bc.warmup(args)

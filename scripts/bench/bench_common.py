@@ -117,7 +117,7 @@ def build_info(semproxy):
 
 def check_build(semproxy, allow_debug=False):
     if not semproxy.is_file():
-        sys.exit(f"no proxy binary at {semproxy}: build it first (see scripts/bench/README.md) "
+        sys.exit(f"no proxy binary at {semproxy}: build it first (see scripts/README.md) "
                  "or pass --semproxy")
     cache, build_type, cuda, _ = build_info(semproxy)
     if build_type != "Release" and not allow_debug:

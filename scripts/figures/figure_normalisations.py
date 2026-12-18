@@ -10,7 +10,7 @@ Exemple (run S, une image tous les 100 pas) :
     semproxy --ex 50 --ey 50 --ez 50 --timemax 1.4 --use-ppm --ppm-interval 100 \
              --ppm-norm $m $( [ $m = fixed ] && echo --ppm-vmax 0.15 ) --ppm-folder runs/$m/ppm
   done
-  python scripts/bench/figures/figure_normalisations.py --out rapport/figures/ppm_normalisations.png \
+  python scripts/figures/figure_normalisations.py --out rapport/figures/ppm_normalisations.png \
       local=runs/local/ppm running=runs/running/ppm fixed=runs/fixed/ppm --steps 600 1300
 """
 import argparse

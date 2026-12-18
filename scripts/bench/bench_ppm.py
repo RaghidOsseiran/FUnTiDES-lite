@@ -387,7 +387,7 @@ def main():
     bc.check_sizes(args)
     if np is None and "slice" in args.cases and not args.no_post:
         sys.exit("numpy is needed for the ad-hoc rendering of the slices: activate the venv "
-                 "(see scripts/bench/README.md) or pass --no-post")
+                 "(see scripts/README.md) or pass --no-post")
     args.outdir.mkdir(parents=True, exist_ok=True)
     bc.record_env(args, {"runs": runs, "cases": {c: CASES[c] for c in args.cases},
                          "args": {k: str(v) for k, v in vars(args).items()}})
