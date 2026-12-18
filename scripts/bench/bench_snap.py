@@ -191,7 +191,7 @@ def write_summary(summary, outdir):
             "n/a" if s["overhead_vs_baseline_s"] is None else
             f"{bc.fmt(s['overhead_vs_baseline_s'], 's')} ({bc.fmt(s['overhead_vs_baseline_pct'], '%')})",
             bc.fmt_range(s, "disk_snapshot_bytes", "B"),
-            bc.fmt_range(s, "write_throughput_MBps"),
+            bc.fmt_range(s, "write_throughput_MBps", ""),
         ])
     md = ("# Ad-hoc snapshots benchmark\n\nmedian [min, max] over the repetitions\n\n"
           + bc.md_table(header, table) + "\n")
