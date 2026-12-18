@@ -21,11 +21,15 @@ scripts/
 | `bench/bench_quant.py` | coût des snapshots compressés (float16, uint8, …), sur GPU ou sur l'hôte |
 | `bench/bench_ppm.py` | coût des images PPM produites pendant la simulation |
 | `bench/bench_seismos.py` | sismogrammes : analyse après coup (fichiers CSV) ou pendant la simulation |
+| `bench/bench_snap.py` | coût d'écriture des snapshots par format (bin, csv) avec ou sans en-têtes, `--sync-writes` |
+| `bench/bench_ad-hoc.py` | flux ad hoc (snapshots + analyse après coup) contre in situ (`--ins-compute-*`) ; résultats dans `mesures/holtzman/adhoc_vs_insitu/` |
 | `bench/run_mesures.sh` | compile, puis lance `bench_ppm.py` et `bench_seismos.py` de bout en bout |
 | `bench/receiver_positions.txt` | positions des récepteurs utilisées par toutes les campagnes |
 | `analyse/quant_impact.py` | erreur due à la compression, hors ligne |
 | `analyse/impact_tables.py` | tableaux récapitulatifs de `quant_impact.py` |
 | `analyse/timing_table.py` | tableau des temps de `bench/quant_cremi/test_timing.sh` |
+| `analyse/analysis_adhoc.py` | analyse après coup des snapshots (min, max, moyenne, variance, quartiles), lancée par `bench_ad-hoc.py` |
+| `analyse/rle_report.py` | gain du codage RLE (`--quant-rle`) sur des snapshots compressés |
 | `figures/plot_mesures.py` | figures des mesures PPM et sismogrammes |
 | `figures/figure_normalisations.py` | planche d'exemples d'images PPM |
 | `visualise_snapshots.py` | visualiseur des snapshots et slices (aussi chronométré par `bench_slices.py`) |

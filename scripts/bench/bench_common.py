@@ -198,8 +198,10 @@ def warmup(args):
 # ----------------------------------------------------------------------------
 # running
 # ----------------------------------------------------------------------------
-def run_proxy(cmd, rundir, resume):
-    """Run one proxy command in rundir; returns (metrics dict or None, status, reused)."""
+def run_proxy(cmd, rundir, resume, subdirs=()):
+    """Run one proxy command in rundir; returns (metrics dict or None, status, reused).
+    subdirs: folders created in rundir before the run (the proxy refuses a missing
+    snapshot folder)."""
     text = " ".join(cmd) + "\n"
     if (resume and (rundir / "metrics.json").is_file() and (rundir / "command.txt").is_file()
             and (rundir / "command.txt").read_text() == text):
@@ -207,6 +209,8 @@ def run_proxy(cmd, rundir, resume):
     if rundir.exists():
         shutil.rmtree(rundir)
     rundir.mkdir(parents=True)
+    for d in subdirs:
+        (rundir / d).mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
     with open(rundir / "stdout.txt", "w") as out, open(rundir / "stderr.txt", "w") as err:
         rc = subprocess.run(cmd, stdout=out, stderr=err, cwd=rundir).returncode
