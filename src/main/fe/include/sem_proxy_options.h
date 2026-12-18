@@ -123,7 +123,7 @@ class SemProxyOptions
 
     if (useSnapshots) {
       if (useSnapshots &&
-        !(std::filesystem::exists(snapshotsFolder) && std::filesystem::is_directory(snapshotsFolder)))
+        (!(std::filesystem::exists(snapshotsFolder) && std::filesystem::is_directory(snapshotsFolder))) || !std::filesystem::create_directory(snapshotsFolder))
         throw std::runtime_error("snapshot folder is incorrect");
     }
 

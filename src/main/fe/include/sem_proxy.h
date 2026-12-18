@@ -251,6 +251,7 @@ class SEMproxy
     double quant_rle_fallbacks = 0; // snapshot stored raw: RLE did not shrink
     int quant_count = 0;
     std::uintmax_t quant_bytes = 0;
+    double piloting_time_s = 0;
   } metrics_;
 
   // Physical time of output step `step`. computeOneStep(step) writes p at
