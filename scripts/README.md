@@ -58,8 +58,9 @@ acceptent aussi `--dry-run`, qui affiche ce qui serait lancé sans rien lancer.
    ```bash
    scripts/bench/run_mesures.sh build
    ```
-   Si le script dit que Kokkos est trop vieux, lancer la commande qu'il
-   affiche, puis recompiler.
+   Le dépôt fixe Kokkos 4.7.04 (holtzman a CUDA 13). Dans un ancien clone
+   resté en 4.1.00, le script dit que Kokkos est trop vieux : lancer la
+   commande qu'il affiche, puis recompiler.
 3. Installer les paquets Python dans le venv du groupe :
    ```bash
    ~/espaces/travail/venvs/funtides-visu/bin/python -m pip install -r scripts/requirements.txt

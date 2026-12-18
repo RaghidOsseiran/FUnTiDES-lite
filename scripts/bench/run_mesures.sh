@@ -67,10 +67,11 @@ run() {  # run <nom> <commande...> : sortie aussi dans $OUT/<nom>.log
 
 case "$MODE" in
   build)
-    # Le dépôt fixe Kokkos 4.1.00, qui ne compile pas avec CUDA >= 13 (signature de
-    # cudaMemPrefetchAsync changée). Le groupe compile avec un Kokkos plus récent
-    # (4.7.04) : on n'initialise le sous-module que s'il est vide, sans jamais
-    # remettre de force le commit du dépôt (ce que fait 'git submodule update').
+    # Le dépôt fixe Kokkos 4.7.04 : 4.1.00, l'ancien commit du sous-module, ne
+    # compile pas avec CUDA >= 13 (signature de cudaMemPrefetchAsync changée).
+    # On n'initialise le sous-module que s'il est vide, sans jamais remettre de
+    # force le commit du dépôt (ce que fait 'git submodule update') ; un ancien
+    # clone resté en 4.1.00 est détecté ci-dessous.
     KOKKOS=$REPO/external/kokkos
     if [[ ! -f $KOKKOS/CMakeLists.txt ]]; then
       git -C "$REPO" submodule update --init external/kokkos
