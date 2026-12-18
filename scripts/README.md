@@ -31,6 +31,7 @@ scripts/
 | `analyse/analysis_adhoc.py` | analyse après coup des snapshots (min, max, moyenne, variance, quartiles), lancée par `bench_ad-hoc.py` |
 | `analyse/rle_report.py` | gain du codage RLE (`--quant-rle`) sur des snapshots compressés |
 | `figures/plot_mesures.py` | figures des mesures PPM et sismogrammes |
+| `figures/fig_rapport.py` | figures du rapport : formats ad hoc, statistiques ad hoc contre in situ, slices, compression avec perte |
 | `figures/figure_normalisations.py` | planche d'exemples d'images PPM |
 | `visualise_snapshots.py` | visualiseur des snapshots et slices (aussi chronométré par `bench_slices.py`) |
 | `quant_tools.py` | lecture et encodeur de référence des snapshots compressés |
@@ -42,9 +43,15 @@ utilisés par les autres scripts : on ne les lance pas directement.
 ont tourné. Leurs chemins pointent vers un dossier personnel sur le CREMI : il
 faut les adapter avant de les relancer.
 
-Les scripts de figures des slices et de la quantification cités par le rapport
-(`make_all.py`, `fig_slices.py`, `fig_quant.py`, `common.py`) ne sont dans
-aucune branche du dépôt et n'ont pas été retrouvés sur holtzman.
+Les figures des formats ad hoc, des slices et de la quantification sont
+produites par `figures/fig_rapport.py`, qui lit les `runs.csv` et les CSV de
+`mesures/holtzman/quant_impact/` (aucune valeur recopiée à la main) et écrit
+les PDF dans `mesures/holtzman/figures_rapport/` :
+
+```bash
+python scripts/figures/fig_rapport.py                # toutes les figures
+python scripts/figures/fig_rapport.py adhoc slices   # ou une partie : adhoc | stats | slices | quant
+```
 
 Tous les scripts Python ont une aide (`--help`). Les scripts `bench_*.py`
 acceptent aussi `--dry-run`, qui affiche ce qui serait lancé sans rien lancer.

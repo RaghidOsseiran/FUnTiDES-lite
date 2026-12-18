@@ -1,5 +1,5 @@
 # Python packages of the measurements (bench_ppm.py, bench_seismos.py,
-# analyse/seismos_adhoc.py, figures/plot_mesures.py)
+# analyse/seismos_adhoc.py, figures/plot_mesures.py, figures/fig_rapport.py)
 numpy>=1.24
 pandas>=2.0
 matplotlib>=3.7
