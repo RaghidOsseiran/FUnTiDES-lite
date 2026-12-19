@@ -1,0 +1,106 @@
+
+Kokkos::Cuda::initialize WARNING: Cuda is allocating into UVMSpace by default
+                                  without setting CUDA_MANAGED_FORCE_DEVICE_ALLOC=1 or
+                                  setting CUDA_VISIBLE_DEVICES.
+                                  This could on multi GPU systems lead to severe performance"
+                                  penalties.
++==================================+
+| Initializing SEM Application ... |
++==================================+
+
+Allocate host memory for source and pressure values ...
+All source are currently are coded on middle element.
+Sample 0	: sourceTerm = 0.478306
+Sample 100	: sourceTerm = 164.67
+Sample 200	: sourceTerm = -493.48
+Sample 300	: sourceTerm = 164.67
+Sample 400	: sourceTerm = 0.478306
+Sample 500	: sourceTerm = 4.86051e-06
+Sample 600	: sourceTerm = 0
+Sample 700	: sourceTerm = 0
+Sample 800	: sourceTerm = 0
+Sample 900	: sourceTerm = 0
+Sample 1000	: sourceTerm = 0
+Sample 1100	: sourceTerm = 0
+Sample 1200	: sourceTerm = 0
+Sample 1300	: sourceTerm = 0
+Sample 1400	: sourceTerm = 0
+Element number for the source location: 63775
+
+Number of node is 1030301
+Number of element is 125000
+Launching the Method sem, the implementation makutu and the mesh is cartesian
+Model is on elements
+Physics type is acoustic
+Order of approximation will be 2
+Time step is 0.001s
+Simulated time is 1.5s
+Quantized snapshots: uint8 (8 bits/value), bounds symmetric, computed on gpu, 1030301 payload bytes per snapshot
+
++================================= 
+| Running SEM Application ...      
++================================= 
+
+TimeStep=0;  pnGlobal @ elementSource location 63775 after computeOneStep = 2.39423e-05
+Elapsed Saving Quantized Snapshot Time : 0.0166126 seconds.
+TimeStep=50;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.0509216
+TimeStep=100;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.584992
+Elapsed Saving Quantized Snapshot Time : 0.0156739 seconds.
+TimeStep=150;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.730377
+TimeStep=200;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.12372
+Elapsed Saving Quantized Snapshot Time : 0.0162216 seconds.
+TimeStep=250;  pnGlobal @ elementSource location 63775 after computeOneStep = -0.366988
+TimeStep=300;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.952554
+Elapsed Saving Quantized Snapshot Time : 0.0177686 seconds.
+TimeStep=350;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.165574
+TimeStep=400;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.00544942
+Elapsed Saving Quantized Snapshot Time : 0.0172577 seconds.
+TimeStep=450;  pnGlobal @ elementSource location 63775 after computeOneStep = 5.36739e-05
+TimeStep=500;  pnGlobal @ elementSource location 63775 after computeOneStep = 5.4577e-06
+Elapsed Saving Quantized Snapshot Time : 0.0161919 seconds.
+TimeStep=550;  pnGlobal @ elementSource location 63775 after computeOneStep = 7.69732e-06
+TimeStep=600;  pnGlobal @ elementSource location 63775 after computeOneStep = -3.14141e-06
+Elapsed Saving Quantized Snapshot Time : 0.017166 seconds.
+TimeStep=650;  pnGlobal @ elementSource location 63775 after computeOneStep = -3.64748e-07
+TimeStep=700;  pnGlobal @ elementSource location 63775 after computeOneStep = -3.52998e-06
+Elapsed Saving Quantized Snapshot Time : 0.0203525 seconds.
+TimeStep=750;  pnGlobal @ elementSource location 63775 after computeOneStep = 6.20182e-07
+TimeStep=800;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.46358e-06
+Elapsed Saving Quantized Snapshot Time : 0.0174088 seconds.
+TimeStep=850;  pnGlobal @ elementSource location 63775 after computeOneStep = -1.21021e-06
+TimeStep=900;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.9367e-06
+Elapsed Saving Quantized Snapshot Time : 0.0178676 seconds.
+TimeStep=950;  pnGlobal @ elementSource location 63775 after computeOneStep = -1.97567e-06
+TimeStep=1000;  pnGlobal @ elementSource location 63775 after computeOneStep = -1.69897e-06
+Elapsed Saving Quantized Snapshot Time : 0.0199398 seconds.
+TimeStep=1050;  pnGlobal @ elementSource location 63775 after computeOneStep = -2.36584e-06
+TimeStep=1100;  pnGlobal @ elementSource location 63775 after computeOneStep = -1.57719e-06
+Elapsed Saving Quantized Snapshot Time : 0.0168704 seconds.
+TimeStep=1150;  pnGlobal @ elementSource location 63775 after computeOneStep = -1.97277e-06
+TimeStep=1200;  pnGlobal @ elementSource location 63775 after computeOneStep = 7.16179e-08
+Elapsed Saving Quantized Snapshot Time : 0.0204256 seconds.
+TimeStep=1250;  pnGlobal @ elementSource location 63775 after computeOneStep = -6.64045e-07
+TimeStep=1300;  pnGlobal @ elementSource location 63775 after computeOneStep = -1.5901e-05
+Elapsed Saving Quantized Snapshot Time : 0.0156645 seconds.
+TimeStep=1350;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.000455921
+TimeStep=1400;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.0131223
+Elapsed Saving Quantized Snapshot Time : 0.0172049 seconds.
+TimeStep=1450;  pnGlobal @ elementSource location 63775 after computeOneStep = 0.0484379
+------------------------------------------------ 
+
+---- Elapsed Kernel Time : 0.344021 seconds.
+---- Elapsed Recording Seismos Time : 0.009241 seconds.
+---- Elapsed Output Time : 0.272545 seconds.
+------------------------------------------------ 
+
++================================= 
+| SEM Application Finished.       
++================================= 
+
+Sismo save successfully at : "/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/seismograms_recording/seismogram_recording.csv"
+Elapsed Initial Time : 0.1753 seconds.
+Elapsed Compute Time : 0.621616 seconds.
+Elapsed Saving Seismos Time : 0.00497054 seconds.
+Metrics save successfully at : "/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/campagnes/holtzman/bench_rle/S/runs/quant-uint8-gpu_r2/metrics.json"
+Elapsed TotalExe Time : 0.810294 seconds.
+

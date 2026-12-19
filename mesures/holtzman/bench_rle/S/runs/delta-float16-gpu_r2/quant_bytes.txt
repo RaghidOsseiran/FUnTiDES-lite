@@ -1,0 +1,1 @@
+24688505	/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/campagnes/holtzman/bench_rle/S/runs/delta-float16-gpu_r2/quant

@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-18T20:23:45+01:00", "host": "holtzman",
+  "git": "5a17803",
+  "gpu": "NVIDIA RTX 4000 Ada Generation",
+  "cpu": "Intel(R) Core(TM) Ultra 9 285",
+  "sizes": "S:50 M:100 L:200", "wheres": "gpu host", "kinds": "uint8 uint12 uint16 float16", "reps": 3,
+  "timemax": 1.5, "dt": 0.001, "order": 2, "snapint": 100,
+  "extra": "--lx 2000 --ly 2000 --lz 2000", "warmup": 1, "verify_ref": "same",
+  "omp_num_threads": "1"
+}

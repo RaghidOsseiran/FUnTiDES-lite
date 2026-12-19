@@ -1,0 +1,1 @@
+792764616	/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/campagnes/holtzman/bench_rle/L/runs/delta-uint12-gpu_r1/quant

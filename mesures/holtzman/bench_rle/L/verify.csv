@@ -1,0 +1,17 @@
+config,result
+rle-uint8-gpu,MISMATCH
+delta-uint8-gpu,MISMATCH
+rle-uint12-gpu,MISMATCH
+delta-uint12-gpu,MISMATCH
+rle-uint16-gpu,MISMATCH
+delta-uint16-gpu,MISMATCH
+rle-float16-gpu,MISMATCH
+delta-float16-gpu,MISMATCH
+rle-uint8-host,MISMATCH
+delta-uint8-host,MISMATCH
+rle-uint12-host,MISMATCH
+delta-uint12-host,MISMATCH
+rle-uint16-host,MISMATCH
+delta-uint16-host,MISMATCH
+rle-float16-host,MISMATCH
+delta-float16-host,MISMATCH

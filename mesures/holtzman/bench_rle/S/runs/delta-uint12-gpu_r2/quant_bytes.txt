@@ -1,0 +1,1 @@
+13520049	/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/campagnes/holtzman/bench_rle/S/runs/delta-uint12-gpu_r2/quant

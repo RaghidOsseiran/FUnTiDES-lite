@@ -1,0 +1,1 @@
+49819736	/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/campagnes/holtzman/bench_rle/M/runs/rle-uint8-gpu_r2/quant

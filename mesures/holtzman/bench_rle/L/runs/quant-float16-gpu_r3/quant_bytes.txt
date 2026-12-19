@@ -1,0 +1,1 @@
+1934444084	/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/campagnes/holtzman/bench_rle/L/runs/quant-float16-gpu_r3/quant

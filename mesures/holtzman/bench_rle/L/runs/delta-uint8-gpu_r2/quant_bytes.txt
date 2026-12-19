@@ -1,0 +1,1 @@
+332526447	/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/campagnes/holtzman/bench_rle/L/runs/delta-uint8-gpu_r2/quant

@@ -1,0 +1,1 @@
+48186956	/autofs/unitytravail/travail/aloupoueyou/FUnTiDES-lite/campagnes/holtzman/bench_rle/M/runs/delta-uint8-host_r2/quant
