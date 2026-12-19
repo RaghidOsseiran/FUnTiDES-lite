@@ -1,0 +1,3 @@
+Alternance répétée pendant toute l'exécution :
+/autofs/unitytravail/travail/mfoussac/M2_CISD/in-situ/FUnTiDES-lite/build/bin/pilote --file /autofs/unitytravail/travail/mfoussac/M2_CISD/in-situ/FUnTiDES-lite/mesures/holtzman/bench_piloting/runs/100_pilot-spam-alternating-pilote_r5/piloting_out.txt --freq 10
+/autofs/unitytravail/travail/mfoussac/M2_CISD/in-situ/FUnTiDES-lite/build/bin/pilote --file /autofs/unitytravail/travail/mfoussac/M2_CISD/in-situ/FUnTiDES-lite/mesures/holtzman/bench_piloting/runs/100_pilot-spam-alternating-pilote_r5/piloting_out.txt --freq 20

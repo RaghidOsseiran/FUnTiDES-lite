@@ -447,9 +447,11 @@ void SEMproxy::run()
     if (use_piloting_) {
       bool stop = false;
       startPilotingTime = system_clock::now();
+      const sclock::time_point t_piloting = sclock::now();
       stop = pilot_map_.opts->stop;
       snap_time_interval_ = pilot_map_.opts->frequency;
       snap_now_target = pilot_map_.opts->snap_now;
+      metrics_.piloting_time_s += secondsBetween(t_piloting, sclock::now());
       totalPilotingTime += system_clock::now() - startPilotingTime;
       if (stop)
         break;
@@ -1776,6 +1778,7 @@ void SEMproxy::writeMetrics() {
       << "    \"ins_interval\": " << in_situ_interval_ << ",\n"
       << "    \"ins_seismos_compute_stats\": " << jsonBool(in_situ_seismos_compute_stats_) << ",\n"
       << "    \"ins_seismos_compute_peaks\": " << jsonBool(in_situ_seismos_compute_peaks_) << ",\n"
+      << "    \"piloting\": " << jsonBool(use_piloting_) << ",\n"
       << "    \"metrics_file\": " << jsonString(path) << "\n"
       << "  },\n"
       << "  \"nodes\": " << m_mesh->getNumberOfNodes() << ",\n"
@@ -1824,7 +1827,8 @@ void SEMproxy::writeMetrics() {
       << "  \"quant_count\": " << m.quant_count << ",\n"
       << "  \"quant_bytes\": " << m.quant_bytes << ",\n"
       << "  \"quant_payload_bytes\": "
-      << (is_quant_ ? std::uintmax_t(quant_payload_bytes_) * m.quant_count : 0) << "\n"
+      << (is_quant_ ? std::uintmax_t(quant_payload_bytes_) * m.quant_count : 0) << ",\n"
+      << "  \"piloting_time\": " << jsonDouble(m.piloting_time_s) << "\n"
       << "}\n";
   out.close();
   if (!out) throw std::runtime_error("Cannot write the metrics file " + path);
